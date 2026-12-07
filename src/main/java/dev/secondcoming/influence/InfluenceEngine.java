@@ -6,13 +6,22 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-public final class InfluenceEngine {
+public final class InfluenceEngine implements Listener {
     private final SecondComingPlugin plugin;
     private final PlayerProfileStore profiles;
+    private final Set<UUID> scheduledTransformations = new HashSet<>();
     private BukkitTask task;
 
     public InfluenceEngine(SecondComingPlugin plugin, PlayerProfileStore profiles) {
@@ -21,6 +30,12 @@ public final class InfluenceEngine {
     }
 
     public void start() {
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
+
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            scheduleTransformation(player);
+        }
+
         if (!plugin.getConfig().getBoolean("progression.enabled", true)) {
             return;
         }
@@ -35,6 +50,7 @@ public final class InfluenceEngine {
             task.cancel();
             task = null;
         }
+        scheduledTransformations.clear();
     }
 
     private void evaluatePlayers() {
@@ -44,8 +60,15 @@ public final class InfluenceEngine {
             }
 
             PlayerProfile profile = profiles.get(player.getUniqueId());
+            InfluenceStage previousStage = profile.getStage();
             profile.addExposure(plugin.getConfig().getDouble("progression.evaluation-interval-seconds", 60.0) / 60.0);
             updateStage(profile);
+
+            if (previousStage.ordinal() < InfluenceStage.TAKEOVER.ordinal()
+                && profile.getStage() == InfluenceStage.TAKEOVER) {
+                scheduleTransformation(player);
+            }
+
             considerAnomaly(player, profile);
         }
     }
@@ -103,6 +126,46 @@ public final class InfluenceEngine {
         profile.setStage(next);
     }
 
+    private void scheduleTransformation(Player player) {
+        PlayerProfile profile = profiles.get(player.getUniqueId());
+        if (profile.getStage() != InfluenceStage.TAKEOVER
+            || !scheduledTransformations.add(player.getUniqueId())) {
+            return;
+        }
+
+        long delaySeconds = Math.max(1L, plugin.getConfig().getLong("transformation.delay-seconds", 45L));
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            UUID playerId = player.getUniqueId();
+            scheduledTransformations.remove(playerId);
+
+            if (!player.isOnline() || player.isDead()) {
+                return;
+            }
+
+            PlayerProfile currentProfile = profiles.get(playerId);
+            if (currentProfile.getStage() == InfluenceStage.TAKEOVER) {
+                player.setHealth(0.0);
+            }
+        }, delaySeconds * 20L);
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        scheduleTransformation(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerDeath(PlayerDeathEvent event) {
+        PlayerProfile profile = profiles.get(event.getEntity().getUniqueId());
+        if (profile.getStage() != InfluenceStage.TAKEOVER) {
+            return;
+        }
+
+        profile.setStage(InfluenceStage.FALLEN_ANGEL);
+        event.setKeepInventory(false);
+        event.setKeepLevel(false);
+    }
+
     private void considerAnomaly(Player player, PlayerProfile profile) {
         if (!plugin.getConfig().getBoolean("anomalies.enabled", true)) {
             return;
@@ -116,7 +179,8 @@ public final class InfluenceEngine {
             minimumStage = InfluenceStage.INFLUENCE;
         }
 
-        if (profile.getStage().ordinal() < minimumStage.ordinal()) {
+        if (profile.getStage().ordinal() < minimumStage.ordinal()
+            || profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
             return;
         }
 
