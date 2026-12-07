@@ -168,7 +168,11 @@ public final class InfluenceEngine implements Listener {
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        if (event.getTo() == null || event.getFrom().distanceSquared(event.getTo()) < 0.25) {
+        if (event.getTo() == null) {
+            return;
+        }
+        if (event.getFrom().getWorld().equals(event.getTo().getWorld())
+            && event.getFrom().distanceSquared(event.getTo()) < 0.25) {
             return;
         }
         lastMeaningfulMovement.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
