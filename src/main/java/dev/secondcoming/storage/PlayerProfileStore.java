@@ -8,7 +8,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -62,11 +61,7 @@ public final class PlayerProfileStore {
     }
 
     public PlayerProfile get(UUID playerId) {
-        return profiles.computeIfAbsent(playerId, id -> new PlayerProfile(id.toString()));
-    }
-
-    public Collection<PlayerProfile> all() {
-        return profiles.values();
+        return profiles.computeIfAbsent(playerId, id -> new PlayerProfile());
     }
 
     public void save() {
