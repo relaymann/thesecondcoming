@@ -57,6 +57,7 @@ public final class PlayerProfileStore {
                     data.getLong(path + ".last-anomaly", 0L),
                     data.getLong(path + ".last-stage-change", System.currentTimeMillis())
                 );
+                profile.setLastHostAttemptAt(data.getLong(path + ".last-host-attempt", 0L));
                 profiles.put(uuid, profile);
             } catch (IllegalArgumentException exception) {
                 plugin.getLogger().warning("Skipping invalid player profile key: " + key);
@@ -82,6 +83,7 @@ public final class PlayerProfileStore {
             data.set(path + ".stage", profile.getStage().name());
             data.set(path + ".last-anomaly", profile.getLastAnomalyAt());
             data.set(path + ".last-stage-change", profile.getLastStageChangeAt());
+            data.set(path + ".last-host-attempt", profile.getLastHostAttemptAt());
         }
 
         Path temporaryFile = new File(plugin.getDataFolder(), "players.yml.tmp").toPath();
