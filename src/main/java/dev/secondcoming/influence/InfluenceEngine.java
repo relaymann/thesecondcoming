@@ -62,11 +62,19 @@ public final class InfluenceEngine implements Listener {
 
     private void evaluatePlayers() {
         for (Player player : plugin.getServer().getOnlinePlayers()) {
+            PlayerProfile profile = profiles.get(player.getUniqueId());
+            if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
+                if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead() && hasRecentActivity(player)) {
+                    considerMemoryEcho(player, profile);
+                    considerHost(player, profile);
+                }
+                continue;
+            }
+
             if (!isEligible(player) || !hasRecentActivity(player)) {
                 continue;
             }
 
-            PlayerProfile profile = profiles.get(player.getUniqueId());
             InfluenceStage previousStage = profile.getStage();
             profile.addExposure(plugin.getConfig().getDouble("progression.evaluation-interval-seconds", 60.0) / 60.0);
             updateStage(profile);
@@ -76,12 +84,7 @@ public final class InfluenceEngine implements Listener {
                 scheduleTransformation(player);
             }
 
-            if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
-                considerMemoryEcho(player, profile);
-                considerHost(player, profile);
-            } else {
-                considerAnomaly(player, profile);
-            }
+            considerAnomaly(player, profile);
         }
     }
 
