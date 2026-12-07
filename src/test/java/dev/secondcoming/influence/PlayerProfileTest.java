@@ -31,10 +31,15 @@ class PlayerProfileTest {
         PlayerProfile profile = new PlayerProfile();
 
         profile.setStage(InfluenceStage.TAKEOVER);
+        profile.setStage(InfluenceStage.DEATH);
         profile.setStage(InfluenceStage.INFLUENCE);
         profile.setStage(InfluenceStage.CONTACT);
 
-        assertEquals(InfluenceStage.TAKEOVER, profile.getStage());
+        assertEquals(InfluenceStage.DEATH, profile.getStage());
+
+        profile.setStage(InfluenceStage.FALLEN_ANGEL);
+
+        assertEquals(InfluenceStage.FALLEN_ANGEL, profile.getStage());
     }
 
     @Test
