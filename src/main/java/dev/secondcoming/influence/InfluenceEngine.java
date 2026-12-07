@@ -78,6 +78,7 @@ public final class InfluenceEngine implements Listener {
 
             if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
                 considerMemoryEcho(player, profile);
+                considerHost(player, profile);
             } else {
                 considerAnomaly(player, profile);
             }
@@ -259,6 +260,58 @@ public final class InfluenceEngine implements Listener {
         String echo = echoes[ThreadLocalRandom.current().nextInt(echoes.length)];
         player.playSound(player.getLocation(), echo, SoundCategory.AMBIENT, volume, pitch);
         profile.markAnomaly();
+    }
+
+    private void considerHost(Player fallenAngel, PlayerProfile sourceProfile) {
+        if (!plugin.getConfig().getBoolean("fallen-angels.host-seeking.enabled", true)) {
+            return;
+        }
+
+        long cooldownMinutes = Math.max(1L,
+            plugin.getConfig().getLong("fallen-angels.host-seeking.cooldown-minutes", 30L));
+        if (System.currentTimeMillis() - sourceProfile.getLastHostAttemptAt() < cooldownMinutes * 60_000L) {
+            return;
+        }
+
+        double chance = clampChance(
+            plugin.getConfig().getDouble("fallen-angels.host-seeking.chance-per-evaluation", 0.004));
+        if (ThreadLocalRandom.current().nextDouble() >= chance) {
+            return;
+        }
+
+        double radius = Math.max(1.0,
+            plugin.getConfig().getDouble("fallen-angels.host-seeking.radius", 5.0));
+        double radiusSquared = radius * radius;
+        Player host = null;
+        double closest = Double.MAX_VALUE;
+
+        for (Player candidate : fallenAngel.getWorld().getPlayers()) {
+            if (candidate.equals(fallenAngel)
+                || candidate.isDead()
+                || candidate.getGameMode() != GameMode.SURVIVAL) {
+                continue;
+            }
+
+            PlayerProfile hostProfile = profiles.get(candidate.getUniqueId());
+            if (hostProfile.getStage().ordinal() >= InfluenceStage.TAKEOVER.ordinal()) {
+                continue;
+            }
+
+            double distance = candidate.getLocation().distanceSquared(fallenAngel.getLocation());
+            if (distance <= radiusSquared && distance < closest) {
+                closest = distance;
+                host = candidate;
+            }
+        }
+
+        if (host == null) {
+            return;
+        }
+
+        double exposure = Math.max(0.1,
+            plugin.getConfig().getDouble("fallen-angels.host-seeking.exposure-minutes", 1.0));
+        profiles.get(host.getUniqueId()).addExposure(exposure);
+        sourceProfile.markHostAttempt();
     }
 
     private boolean cooldownElapsed(PlayerProfile profile, String path, long defaultMinutes) {
