@@ -55,12 +55,18 @@ public final class InfluenceEngine {
             return false;
         }
 
+        Location location = player.getLocation();
         long time = player.getWorld().getTime();
-        if (time < 13000L || time > 23000L) {
+        boolean nighttime = time >= 13000L && time <= 23000L;
+        int undergroundY = plugin.getConfig().getInt("progression.underground-y", 48);
+        int maximumLight = plugin.getConfig().getInt("progression.maximum-underground-light", 2);
+        boolean undergroundDarkness = location.getBlockY() <= undergroundY
+            && location.getBlock().getLightLevel() <= maximumLight;
+
+        if (!nighttime && !undergroundDarkness) {
             return false;
         }
 
-        Location location = player.getLocation();
         Location spawn = player.getWorld().getSpawnLocation();
         double minimumDistance = plugin.getConfig().getDouble("progression.minimum-distance-from-spawn", 128.0);
         if (location.distanceSquared(spawn) < minimumDistance * minimumDistance) {
