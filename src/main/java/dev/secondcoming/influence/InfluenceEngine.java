@@ -196,10 +196,11 @@ public final class InfluenceEngine implements Listener {
             return;
         }
 
-        if (ThreadLocalRandom.current().nextInt(5) == 0) {
+        int flickerChance = profile.getStage().ordinal() >= InfluenceStage.INTRUSION.ordinal() ? 4 : 9;
+        if (ThreadLocalRandom.current().nextInt(flickerChance) == 0) {
             playLightFlicker(player);
         } else {
-            playDirectionalAnomaly(player);
+            playDirectionalAnomaly(player, profile.getStage());
         }
         profile.markAnomaly();
     }
@@ -268,7 +269,7 @@ public final class InfluenceEngine implements Listener {
         }, restoreDelay);
     }
 
-    private void playDirectionalAnomaly(Player player) {
+    private void playDirectionalAnomaly(Player player, InfluenceStage stage) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Location origin = player.getLocation();
         double yaw = Math.toRadians(origin.getYaw());
@@ -278,14 +279,25 @@ public final class InfluenceEngine implements Listener {
         double z = -Math.cos(yaw) * distance + Math.sin(yaw) * side;
         Location soundLocation = origin.clone().add(x, 0.0, z);
 
-        String[] sounds = {
-            "minecraft:block.wooden_door.close",
-            "minecraft:block.wooden_door.open",
-            "minecraft:block.chain.step",
-            "minecraft:entity.enderman.stare",
-            "minecraft:entity.phantom.ambient",
-            "minecraft:entity.player.hurt"
-        };
+        String[] sounds = stage.ordinal() >= InfluenceStage.TAKEOVER.ordinal()
+            ? new String[] {
+                "minecraft:entity.enderman.stare",
+                "minecraft:entity.phantom.ambient",
+                "minecraft:entity.player.hurt",
+                "minecraft:block.chain.step"
+            }
+            : stage.ordinal() >= InfluenceStage.INTRUSION.ordinal()
+                ? new String[] {
+                    "minecraft:block.wooden_door.close",
+                    "minecraft:block.chain.step",
+                    "minecraft:entity.enderman.stare",
+                    "minecraft:entity.phantom.ambient"
+                }
+                : new String[] {
+                    "minecraft:block.wooden_door.close",
+                    "minecraft:block.wooden_door.open",
+                    "minecraft:block.chain.step"
+                };
 
         float volume = (float) plugin.getConfig().getDouble("anomalies.sound-volume", 0.28);
         float pitch = (float) plugin.getConfig().getDouble("anomalies.sound-pitch", 0.72);
