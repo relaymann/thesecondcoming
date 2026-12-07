@@ -55,6 +55,36 @@ public final class DiscoveryGenerator implements Listener {
             "You said the white one would know us. It knew our names before we gave them.",
             "I heard the same promise from the other side of the hill. The voice was identical.",
             "If you find this, do not assume the writer escaped."
+        )),
+        new Artifact("The Names of the Messengers", List.of(
+            "The old list names Michael first. The newer list places him last.",
+            "A third copy has a space where the name should be. The scribe insists it was always blank.",
+            "No two copies agree on who carried the warning."
+        )),
+        new Artifact("A Witness at the Garden Wall", List.of(
+            "The gate was closed before the exile. I remember because I was standing outside it.",
+            "The gardener says there was never a gate.",
+            "Both accounts bear the same seal."
+        )),
+        new Artifact("The Second Covenant", List.of(
+            "The promise was made to the living. The signature belongs to someone not yet born.",
+            "The witness denies being present. His mark is on every surviving copy.",
+            "A note in the binding says: this is not the first version."
+        )),
+        new Artifact("An Account of the Accuser", List.of(
+            "He was called an enemy in the sermon and an advocate in the record.",
+            "The judge's seat was empty. The verdict was already written.",
+            "The final line has been copied in a different hand: who appointed the judge?"
+        )),
+        new Artifact("The Unnumbered Psalm", List.of(
+            "We sang toward the light. Something answered from behind the altar.",
+            "The cantor stopped at the same word in every performance.",
+            "The congregation remembers a different ending."
+        )),
+        new Artifact("A Diagram of the Heavens", List.of(
+            "The upper chamber is drawn with seven doors. The key has eight teeth.",
+            "The architect's notes insist that one door was added after the building was sealed.",
+            "The diagram is older than the building."
         ))
     );
 
