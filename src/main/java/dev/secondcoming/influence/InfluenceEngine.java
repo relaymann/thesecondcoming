@@ -82,7 +82,7 @@ public final class InfluenceEngine {
 
     private void updateStage(PlayerProfile profile) {
         double exposure = profile.getExposure();
-        InfluenceStage next = profile.getStage();
+        InfluenceStage next = InfluenceStage.UNTOUCHED;
 
         if (exposure >= plugin.getConfig().getDouble("progression.exposure.takeover", 720.0)) {
             next = InfluenceStage.TAKEOVER;
@@ -104,7 +104,8 @@ public final class InfluenceEngine {
 
         InfluenceStage minimumStage;
         try {
-            minimumStage = InfluenceStage.valueOf(plugin.getConfig().getString("anomalies.minimum-stage", "INFLUENCE"));
+            String configuredStage = plugin.getConfig().getString("anomalies.minimum-stage", "INFLUENCE");
+            minimumStage = configuredStage == null ? InfluenceStage.INFLUENCE : InfluenceStage.valueOf(configuredStage);
         } catch (IllegalArgumentException exception) {
             minimumStage = InfluenceStage.INFLUENCE;
         }
