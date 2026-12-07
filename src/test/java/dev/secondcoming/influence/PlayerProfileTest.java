@@ -46,4 +46,24 @@ class PlayerProfileTest {
 
         assertTrue(profile.getLastStageChangeAt() >= before);
     }
+
+    @Test
+    void hostAttemptCooldownCanBeRestored() {
+        PlayerProfile profile = new PlayerProfile();
+        long timestamp = 1_800_000_000_000L;
+
+        profile.setLastHostAttemptAt(timestamp);
+
+        assertEquals(timestamp, profile.getLastHostAttemptAt());
+    }
+
+    @Test
+    void markingHostAttemptUpdatesItsTimestamp() {
+        PlayerProfile profile = new PlayerProfile();
+        long before = System.currentTimeMillis();
+
+        profile.markHostAttempt();
+
+        assertTrue(profile.getLastHostAttemptAt() >= before);
+    }
 }
