@@ -157,33 +157,84 @@ public final class DiscoveryGenerator implements Listener {
     }
 
     private void buildRuin(World world, int x, int y, int z, Random random) {
+        int variant = random.nextInt(3);
+        if (variant == 0) {
+            buildEnclosure(world, x, y, z, random);
+        } else if (variant == 1) {
+            buildBrokenArch(world, x, y, z, random);
+        } else {
+            buildFoundation(world, x, y, z, random);
+        }
+
+        double artifactChance = Math.max(0.0, Math.min(1.0,
+            plugin.getConfig().getDouble("discoveries.structures.artifact-chance", 0.62)));
+        if (random.nextDouble() < artifactChance) {
+            int chestX = x + (random.nextBoolean() ? 1 : -1);
+            int chestZ = z + (random.nextBoolean() ? 1 : -1);
+            Block chestBlock = world.getBlockAt(chestX, y, chestZ);
+            chestBlock.setType(Material.CHEST, false);
+            if (chestBlock.getState() instanceof Chest chest) {
+                chest.getBlockInventory().addItem(createArtifact(random));
+                chest.update(true, false);
+            }
+        }
+    }
+
+    private void buildEnclosure(World world, int x, int y, int z, Random random) {
         Material[] stone = {Material.STONE_BRICKS, Material.MOSSY_STONE_BRICKS, Material.CRACKED_STONE_BRICKS};
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                if (Math.abs(dx) == 3 || Math.abs(dz) == 3) {
-                    if (random.nextDouble() < 0.18) {
-                        continue;
-                    }
+                if ((Math.abs(dx) == 3 || Math.abs(dz) == 3) && random.nextDouble() >= 0.18) {
                     world.getBlockAt(x + dx, y, z + dz).setType(stone[random.nextInt(stone.length)], false);
                 }
             }
         }
-
         world.getBlockAt(x, y, z).setType(Material.CHISELED_STONE_BRICKS, false);
         world.getBlockAt(x, y + 1, z).setType(Material.POLISHED_BLACKSTONE, false);
+        placeBrokenPillars(world, x, y, z);
+    }
+
+    private void buildBrokenArch(World world, int x, int y, int z, Random random) {
+        Material[] stone = {Material.STONE_BRICKS, Material.MOSSY_STONE_BRICKS, Material.CRACKED_STONE_BRICKS};
+        for (int offset = -2; offset <= 2; offset++) {
+            world.getBlockAt(x + offset, y, z - 2).setType(stone[random.nextInt(stone.length)], false);
+            world.getBlockAt(x + offset, y, z + 2).setType(stone[random.nextInt(stone.length)], false);
+        }
+        for (int height = 0; height < 3; height++) {
+            world.getBlockAt(x - 2, y + height, z).setType(Material.STONE_BRICKS, false);
+            if (height < 2 || random.nextBoolean()) {
+                world.getBlockAt(x + 2, y + height, z).setType(Material.MOSSY_STONE_BRICKS, false);
+            }
+        }
+        world.getBlockAt(x - 2, y + 3, z).setType(Material.STONE_BRICK_STAIRS, false);
+        world.getBlockAt(x - 1, y, z).setType(Material.CHISELED_STONE_BRICKS, false);
+        placeBrokenPillars(world, x, y, z);
+    }
+
+    private void buildFoundation(World world, int x, int y, int z, Random random) {
+        Material[] stone = {Material.COBBLESTONE, Material.MOSSY_COBBLESTONE, Material.STONE_BRICKS};
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (random.nextDouble() < 0.48) {
+                    world.getBlockAt(x + dx, y, z + dz).setType(stone[random.nextInt(stone.length)], false);
+                }
+            }
+        }
+        for (int height = 0; height < 2; height++) {
+            world.getBlockAt(x - 3, y + height, z - 2).setType(Material.MOSSY_STONE_BRICKS, false);
+            world.getBlockAt(x - 3, y + height, z - 1).setType(Material.STONE_BRICKS, false);
+            if (random.nextBoolean()) {
+                world.getBlockAt(x + 3, y + height, z + 2).setType(Material.CRACKED_STONE_BRICKS, false);
+            }
+        }
+        world.getBlockAt(x, y, z).setType(Material.CHISELED_STONE_BRICKS, false);
+    }
+
+    private void placeBrokenPillars(World world, int x, int y, int z) {
         world.getBlockAt(x - 2, y, z - 2).setType(Material.STONE_BRICK_WALL, false);
         world.getBlockAt(x + 2, y, z + 2).setType(Material.STONE_BRICK_WALL, false);
         world.getBlockAt(x - 2, y, z + 2).setType(Material.STONE_BRICK_WALL, false);
         world.getBlockAt(x + 2, y, z - 2).setType(Material.STONE_BRICK_WALL, false);
-
-        int chestX = x + (random.nextBoolean() ? 1 : -1);
-        int chestZ = z + (random.nextBoolean() ? 1 : -1);
-        Block chestBlock = world.getBlockAt(chestX, y, chestZ);
-        chestBlock.setType(Material.CHEST, false);
-        if (chestBlock.getState() instanceof Chest chest) {
-            chest.getBlockInventory().addItem(createArtifact(random));
-            chest.update(true, false);
-        }
     }
 
     private ItemStack createArtifact(Random random) {
