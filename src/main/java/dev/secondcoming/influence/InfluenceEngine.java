@@ -13,6 +13,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
@@ -166,8 +167,21 @@ public final class InfluenceEngine implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        lastMeaningfulMovement.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
-        scheduleTransformation(event.getPlayer());
+        Player player = event.getPlayer();
+        PlayerProfile profile = profiles.get(player.getUniqueId());
+        if (profile.getStage() == InfluenceStage.DEATH) {
+            profile.setStage(InfluenceStage.FALLEN_ANGEL);
+        }
+        lastMeaningfulMovement.put(player.getUniqueId(), System.currentTimeMillis());
+        scheduleTransformation(player);
+    }
+
+    @EventHandler
+    public void onPlayerRespawn(PlayerRespawnEvent event) {
+        PlayerProfile profile = profiles.get(event.getPlayer().getUniqueId());
+        if (profile.getStage() == InfluenceStage.DEATH) {
+            profile.setStage(InfluenceStage.FALLEN_ANGEL);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -200,7 +214,7 @@ public final class InfluenceEngine implements Listener {
             return;
         }
 
-        profile.setStage(InfluenceStage.FALLEN_ANGEL);
+        profile.setStage(InfluenceStage.DEATH);
         event.setKeepInventory(false);
         event.setKeepLevel(false);
     }
