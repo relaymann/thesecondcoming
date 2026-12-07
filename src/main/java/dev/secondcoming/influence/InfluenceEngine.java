@@ -166,7 +166,7 @@ public final class InfluenceEngine implements Listener {
         scheduleTransformation(event.getPlayer());
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
         if (event.getTo() == null) {
             return;
@@ -293,10 +293,13 @@ public final class InfluenceEngine implements Listener {
         player.sendBlockChange(target, org.bukkit.Material.AIR.createBlockData());
         long restoreDelay = ThreadLocalRandom.current().nextLong(10L, 31L);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline() && player.getWorld().equals(target.getWorld())) {
-                org.bukkit.block.Block block = target.getBlock();
-                player.sendBlockChange(target, block.getBlockData());
+            if (!player.isOnline()
+                || !player.getWorld().equals(target.getWorld())
+                || !target.getWorld().isChunkLoaded(target.getBlockX() >> 4, target.getBlockZ() >> 4)) {
+                return;
             }
+            org.bukkit.block.Block block = target.getBlock();
+            player.sendBlockChange(target, block.getBlockData());
         }, restoreDelay);
     }
 
