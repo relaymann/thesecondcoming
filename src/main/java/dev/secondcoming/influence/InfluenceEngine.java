@@ -69,7 +69,11 @@ public final class InfluenceEngine implements Listener {
                 scheduleTransformation(player);
             }
 
-            considerAnomaly(player, profile);
+            if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
+                considerMemoryEcho(player, profile);
+            } else {
+                considerAnomaly(player, profile);
+            }
         }
     }
 
@@ -179,25 +183,71 @@ public final class InfluenceEngine implements Listener {
             minimumStage = InfluenceStage.INFLUENCE;
         }
 
-        if (profile.getStage().ordinal() < minimumStage.ordinal()
-            || profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
+        if (profile.getStage().ordinal() < minimumStage.ordinal()) {
             return;
         }
 
-        long cooldownMillis = Math.max(1L, plugin.getConfig().getLong("anomalies.cooldown-minutes", 30L)) * 60_000L;
-        long now = System.currentTimeMillis();
-        if (now - profile.getLastAnomalyAt() < cooldownMillis) {
+        if (!cooldownElapsed(profile, "anomalies.cooldown-minutes", 30L)) {
             return;
         }
 
         double chance = plugin.getConfig().getDouble("anomalies.chance-per-evaluation", 0.016);
-        if (ThreadLocalRandom.current().nextDouble() >= Math.max(0.0, Math.min(1.0, chance))) {
+        if (ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
             return;
         }
 
-        float volume = (float) plugin.getConfig().getDouble("anomalies.sound-volume", 0.35);
-        float pitch = (float) plugin.getConfig().getDouble("anomalies.sound-pitch", 0.65);
-        player.playSound(player.getLocation(), "minecraft:ambient.cave", SoundCategory.AMBIENT, volume, pitch);
+        playDirectionalAnomaly(player);
         profile.markAnomaly();
+    }
+
+    private void considerMemoryEcho(Player player, PlayerProfile profile) {
+        if (!plugin.getConfig().getBoolean("fallen-angels.memory-echoes.enabled", true)
+            || !cooldownElapsed(profile, "fallen-angels.memory-echoes.cooldown-minutes", 90L)) {
+            return;
+        }
+
+        double chance = plugin.getConfig().getDouble("fallen-angels.memory-echoes.chance-per-evaluation", 0.003);
+        if (ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
+            return;
+        }
+
+        float volume = (float) plugin.getConfig().getDouble("fallen-angels.memory-echoes.volume", 0.18);
+        float pitch = (float) plugin.getConfig().getDouble("fallen-angels.memory-echoes.pitch", 0.82);
+        player.playSound(player.getLocation(), "minecraft:entity.player.levelup", SoundCategory.PLAYERS, volume, pitch);
+        profile.markAnomaly();
+    }
+
+    private boolean cooldownElapsed(PlayerProfile profile, String path, long defaultMinutes) {
+        long cooldownMillis = Math.max(1L, plugin.getConfig().getLong(path, defaultMinutes)) * 60_000L;
+        return System.currentTimeMillis() - profile.getLastAnomalyAt() >= cooldownMillis;
+    }
+
+    private double clampChance(double chance) {
+        return Math.max(0.0, Math.min(1.0, chance));
+    }
+
+    private void playDirectionalAnomaly(Player player) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        Location origin = player.getLocation();
+        double yaw = Math.toRadians(origin.getYaw());
+        double distance = random.nextDouble(5.0, 9.0);
+        double side = random.nextBoolean() ? 0.0 : random.nextDouble(-2.5, 2.5);
+        double x = Math.sin(yaw) * distance + Math.cos(yaw) * side;
+        double z = -Math.cos(yaw) * distance + Math.sin(yaw) * side;
+        Location soundLocation = origin.clone().add(x, 0.0, z);
+
+        String[] sounds = {
+            "minecraft:block.wooden_door.close",
+            "minecraft:block.wooden_door.open",
+            "minecraft:block.chain.step",
+            "minecraft:entity.enderman.stare",
+            "minecraft:entity.phantom.ambient",
+            "minecraft:entity.player.hurt"
+        };
+
+        float volume = (float) plugin.getConfig().getDouble("anomalies.sound-volume", 0.28);
+        float pitch = (float) plugin.getConfig().getDouble("anomalies.sound-pitch", 0.72);
+        String sound = sounds[random.nextInt(sounds.length)];
+        player.playSound(soundLocation, sound, SoundCategory.AMBIENT, volume, pitch);
     }
 }
