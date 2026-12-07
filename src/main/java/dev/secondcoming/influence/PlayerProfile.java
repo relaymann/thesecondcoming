@@ -6,7 +6,7 @@ public final class PlayerProfile {
     private long lastAnomalyAt;
     private long lastStageChangeAt;
 
-    public PlayerProfile(String playerId) {
+    public PlayerProfile() {
         this(0.0, InfluenceStage.UNTOUCHED, 0L, System.currentTimeMillis());
     }
 
