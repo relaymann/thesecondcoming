@@ -1,6 +1,7 @@
 progression:
   enabled: true
   evaluation-interval-seconds: 60
+  activity-window-seconds: 300
   minimum-distance-from-spawn: 128
   isolation-radius: 48
   underground-y: 48
