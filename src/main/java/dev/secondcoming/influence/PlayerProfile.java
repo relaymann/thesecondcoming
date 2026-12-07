@@ -5,6 +5,7 @@ public final class PlayerProfile {
     private InfluenceStage stage;
     private long lastAnomalyAt;
     private long lastStageChangeAt;
+    private long lastHostAttemptAt;
 
     public PlayerProfile() {
         this(0.0, InfluenceStage.UNTOUCHED, 0L, System.currentTimeMillis());
@@ -48,5 +49,17 @@ public final class PlayerProfile {
 
     public long getLastStageChangeAt() {
         return lastStageChangeAt;
+    }
+
+    public long getLastHostAttemptAt() {
+        return lastHostAttemptAt;
+    }
+
+    public void markHostAttempt() {
+        lastHostAttemptAt = System.currentTimeMillis();
+    }
+
+    public void setLastHostAttemptAt(long timestamp) {
+        lastHostAttemptAt = Math.max(0L, timestamp);
     }
 }
