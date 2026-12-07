@@ -1,0 +1,208 @@
+package dev.secondcoming.discovery;
+
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BookMeta;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+
+public final class DiscoveryGenerator implements Listener {
+    private static final Set<Material> NATURAL_GROUND = Set.of(
+        Material.GRASS_BLOCK, Material.DIRT, Material.COARSE_DIRT,
+        Material.PODZOL, Material.MOSS_BLOCK, Material.SAND, Material.RED_SAND
+    );
+
+    private static final List<Artifact> ARTIFACTS = List.of(
+        new Artifact("A Copy With No Date", List.of(
+            "The keeper insists this was copied from the first account. The first account names no keeper.",
+            "The messengers arrived before the doors were opened. Their names were written down afterward.",
+            "One line has been scraped away so carefully that the paper is thinner there."
+        )),
+        new Artifact("On the White Figure", List.of(
+            "It stood where the light ended. No shadow followed it.",
+            "The witness called it merciful. The next page records that the witness would no longer speak.",
+            "A later hand has added: do not mistake the face for the name."
+        )),
+        new Artifact("A Fragment of the Register", List.of(
+            "Those admitted: seven. Those sent away: seven. Those remembered: six.",
+            "The seventh entry appears in every copy, but never in the same place.",
+            "The margin reads: we were told not to count again."
+        )),
+        new Artifact("The Unfinished Homily", List.of(
+            "If the voice asks for your certainty, ask why it fears your doubt.",
+            "A true name was spoken once beneath the earth. The congregation disagreed on who answered.",
+            "This page ends in the middle of a sentence. The ink is dry."
+        )),
+        new Artifact("Notes from the Lower Chapel", List.of(
+            "The eastern wall is older than the foundation beneath it.",
+            "There are marks on the inside of the sealed door. None are on the outside.",
+            "The architect's plan shows no door here."
+        )),
+        new Artifact("A Letter Never Sent", List.of(
+            "You said the white one would know us. It knew our names before we gave them.",
+            "I heard the same promise from the other side of the hill. The voice was identical.",
+            "If you find this, do not assume the writer escaped."
+        ))
+    );
+
+    private final JavaPlugin plugin;
+
+    public DiscoveryGenerator(JavaPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
+        if (!event.isNewChunk() || !plugin.getConfig().getBoolean("discoveries.structures.enabled", true)) {
+            return;
+        }
+
+        Chunk chunk = event.getChunk();
+        if (!isCandidate(chunk)) {
+            return;
+        }
+
+        plugin.getServer().getScheduler().runTask(plugin, () -> generateIfSuitable(chunk));
+    }
+
+    private boolean isCandidate(Chunk chunk) {
+        World world = chunk.getWorld();
+        long seed = world.getSeed();
+        long mixed = seed
+            ^ ((long) chunk.getX() * 341873128712L)
+            ^ ((long) chunk.getZ() * 132897987541L);
+        Random random = new Random(mixed);
+        int denominator = Math.max(1, plugin.getConfig().getInt("discoveries.structures.chunks-per-structure", 2200));
+        return random.nextInt(denominator) == 0;
+    }
+
+    private void generateIfSuitable(Chunk chunk) {
+        World world = chunk.getWorld();
+        if (!world.isChunkLoaded(chunk.getX(), chunk.getZ())) {
+            return;
+        }
+
+        int x = (chunk.getX() << 4) + 8;
+        int z = (chunk.getZ() << 4) + 8;
+        int minimumDistance = Math.max(0, plugin.getConfig().getInt("discoveries.structures.minimum-distance-from-spawn", 384));
+        Location spawn = world.getSpawnLocation();
+        if (spawn.distanceSquared(new Location(world, x, spawn.getY(), z)) < (double) minimumDistance * minimumDistance) {
+            return;
+        }
+
+        String biome = world.getBiome(x, world.getHighestBlockYAt(x, z), z).name().toLowerCase(Locale.ROOT);
+        List<String> allowed = plugin.getConfig().getStringList("discoveries.structures.allowed-biomes");
+        if (!allowed.isEmpty() && !allowed.contains(biome)) {
+            return;
+        }
+
+        int baseY = world.getHighestBlockYAt(x, z);
+        if (baseY <= world.getMinHeight() + 2 || baseY >= world.getMaxHeight() - 8) {
+            return;
+        }
+
+        int minY = Integer.MAX_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        for (int dx = -3; dx <= 3; dx += 3) {
+            for (int dz = -3; dz <= 3; dz += 3) {
+                int surfaceY = world.getHighestBlockYAt(x + dx, z + dz);
+                minY = Math.min(minY, surfaceY);
+                maxY = Math.max(maxY, surfaceY);
+                Material ground = world.getBlockAt(x + dx, surfaceY - 1, z + dz).getType();
+                if (!NATURAL_GROUND.contains(ground)) {
+                    return;
+                }
+            }
+        }
+
+        if (maxY - minY > 2 || !isAreaClear(world, x, baseY, z)) {
+            return;
+        }
+
+        long seed = world.getSeed() ^ ((long) chunk.getX() << 32) ^ chunk.getZ();
+        Random random = new Random(seed);
+        buildRuin(world, x, baseY, z, random);
+    }
+
+    private boolean isAreaClear(World world, int x, int y, int z) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                Block ground = world.getBlockAt(x + dx, y - 1, z + dz);
+                if (!NATURAL_GROUND.contains(ground.getType())) {
+                    return false;
+                }
+                for (int dy = 0; dy <= 4; dy++) {
+                    Material type = world.getBlockAt(x + dx, y + dy, z + dz).getType();
+                    if (!type.isAir() && !type.isReplaceable()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private void buildRuin(World world, int x, int y, int z, Random random) {
+        Material[] stone = {Material.STONE_BRICKS, Material.MOSSY_STONE_BRICKS, Material.CRACKED_STONE_BRICKS};
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (Math.abs(dx) == 3 || Math.abs(dz) == 3) {
+                    if (random.nextDouble() < 0.18) {
+                        continue;
+                    }
+                    world.getBlockAt(x + dx, y, z + dz).setType(stone[random.nextInt(stone.length)], false);
+                }
+            }
+        }
+
+        world.getBlockAt(x, y, z).setType(Material.CHISELED_STONE_BRICKS, false);
+        world.getBlockAt(x, y + 1, z).setType(Material.POLISHED_BLACKSTONE, false);
+        world.getBlockAt(x - 2, y, z - 2).setType(Material.STONE_BRICK_WALL, false);
+        world.getBlockAt(x + 2, y, z + 2).setType(Material.STONE_BRICK_WALL, false);
+        world.getBlockAt(x - 2, y, z + 2).setType(Material.STONE_BRICK_WALL, false);
+        world.getBlockAt(x + 2, y, z - 2).setType(Material.STONE_BRICK_WALL, false);
+
+        int chestX = x + (random.nextBoolean() ? 1 : -1);
+        int chestZ = z + (random.nextBoolean() ? 1 : -1);
+        Block chestBlock = world.getBlockAt(chestX, y, chestZ);
+        chestBlock.setType(Material.CHEST, false);
+        if (chestBlock.getState() instanceof Chest chest) {
+            chest.getBlockInventory().addItem(createArtifact(random));
+            chest.update(true, false);
+        }
+    }
+
+    private ItemStack createArtifact(Random random) {
+        Artifact artifact = ARTIFACTS.get(random.nextInt(ARTIFACTS.size()));
+        ItemStack book = new ItemStack(Material.WRITTEN_BOOK);
+        if (book.getItemMeta() instanceof BookMeta meta) {
+            meta.setTitle(artifact.title());
+            meta.setAuthor("Unknown");
+            meta.setGeneration(BookMeta.Generation.ORIGINAL);
+            List<String> pages = new ArrayList<>();
+            for (String page : artifact.pages()) {
+                pages.add(page);
+            }
+            meta.setPages(pages);
+            book.setItemMeta(meta);
+        }
+        return book;
+    }
+
+    private record Artifact(String title, List<String> pages) {
+    }
+}
