@@ -11,6 +11,9 @@ progression:
     intrusion: 300
     takeover: 720
 
+transformation:
+  delay-seconds: 45
+
 anomalies:
   enabled: true
   minimum-stage: INFLUENCE
