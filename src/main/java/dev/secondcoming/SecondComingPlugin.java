@@ -1,0 +1,34 @@
+package dev.secondcoming;
+
+import dev.secondcoming.influence.InfluenceEngine;
+import dev.secondcoming.storage.PlayerProfileStore;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class SecondComingPlugin extends JavaPlugin {
+    private PlayerProfileStore profileStore;
+    private InfluenceEngine influenceEngine;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+
+        profileStore = new PlayerProfileStore(this);
+        profileStore.load();
+
+        influenceEngine = new InfluenceEngine(this, profileStore);
+        influenceEngine.start();
+
+        long saveTicks = Math.max(1L, getConfig().getLong("storage.save-interval-minutes", 5L)) * 1200L;
+        getServer().getScheduler().runTaskTimer(this, profileStore::save, saveTicks, saveTicks);
+    }
+
+    @Override
+    public void onDisable() {
+        if (influenceEngine != null) {
+            influenceEngine.stop();
+        }
+        if (profileStore != null) {
+            profileStore.save();
+        }
+    }
+}
