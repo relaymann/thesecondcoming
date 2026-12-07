@@ -11,7 +11,7 @@ class PlayerProfileTest {
         PlayerProfile profile = new PlayerProfile();
 
         assertEquals(InfluenceStage.UNTOUCHED, profile.getStage());
-        assertEquals(0.0, profile.getExposure());
+        assertEquals(0.0, profile.getExposure(), 0.000001);
     }
 
     @Test
@@ -23,7 +23,7 @@ class PlayerProfileTest {
         profile.addExposure(Double.NaN);
         profile.addExposure(Double.POSITIVE_INFINITY);
 
-        assertEquals(4.5, profile.getExposure());
+        assertEquals(4.5, profile.getExposure(), 0.000001);
     }
 
     @Test
