@@ -30,6 +30,12 @@ fallen-angels:
     chance-per-evaluation: 0.003
     volume: 0.18
     pitch: 0.82
+  host-seeking:
+    enabled: true
+    radius: 5.0
+    cooldown-minutes: 30
+    chance-per-evaluation: 0.004
+    exposure-minutes: 1.0
 
 storage:
   save-interval-minutes: 5
