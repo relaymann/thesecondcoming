@@ -8,6 +8,10 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -80,10 +84,21 @@ public final class PlayerProfileStore {
             data.set(path + ".last-stage-change", profile.getLastStageChangeAt());
         }
 
+        Path temporaryFile = new File(plugin.getDataFolder(), "players.yml.tmp").toPath();
         try {
-            data.save(file);
+            data.save(temporaryFile.toFile());
+            try {
+                Files.move(temporaryFile, file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporaryFile, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not save player profiles: " + exception.getMessage());
+            try {
+                Files.deleteIfExists(temporaryFile);
+            } catch (IOException cleanupException) {
+                plugin.getLogger().warning("Could not remove temporary player data file.");
+            }
         }
     }
 }
