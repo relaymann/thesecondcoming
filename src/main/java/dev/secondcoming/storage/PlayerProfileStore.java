@@ -1,0 +1,95 @@
+package dev.secondcoming.storage;
+
+import dev.secondcoming.SecondComingPlugin;
+import dev.secondcoming.influence.InfluenceStage;
+import dev.secondcoming.influence.PlayerProfile;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public final class PlayerProfileStore {
+    private final SecondComingPlugin plugin;
+    private final File file;
+    private final Map<UUID, PlayerProfile> profiles = new LinkedHashMap<>();
+
+    public PlayerProfileStore(SecondComingPlugin plugin) {
+        this.plugin = plugin;
+        this.file = new File(plugin.getDataFolder(), "players.yml");
+    }
+
+    public void load() {
+        profiles.clear();
+        if (!file.exists()) {
+            return;
+        }
+
+        YamlConfiguration data = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection players = data.getConfigurationSection("players");
+        if (players == null) {
+            return;
+        }
+
+        for (String key : players.getKeys(false)) {
+            try {
+                UUID uuid = UUID.fromString(key);
+                String path = "players." + key;
+                double exposure = data.getDouble(path + ".exposure", 0.0);
+                String stageName = data.getString(path + ".stage", InfluenceStage.CONTACT.name());
+                InfluenceStage stage;
+                try {
+                    stage = InfluenceStage.valueOf(stageName);
+                } catch (IllegalArgumentException exception) {
+                    stage = InfluenceStage.CONTACT;
+                }
+
+                PlayerProfile profile = new PlayerProfile(
+                    uuid.toString(),
+                    exposure,
+                    stage,
+                    data.getLong(path + ".last-anomaly", 0L),
+                    data.getLong(path + ".last-stage-change", System.currentTimeMillis())
+                );
+                profiles.put(uuid, profile);
+            } catch (IllegalArgumentException exception) {
+                plugin.getLogger().warning("Skipping invalid player profile key: " + key);
+            }
+        }
+    }
+
+    public PlayerProfile get(UUID playerId) {
+        return profiles.computeIfAbsent(playerId, id -> new PlayerProfile(id.toString()));
+    }
+
+    public Collection<PlayerProfile> all() {
+        return profiles.values();
+    }
+
+    public void save() {
+        if (!plugin.getDataFolder().exists() && !plugin.getDataFolder().mkdirs()) {
+            plugin.getLogger().severe("Could not create plugin data directory.");
+            return;
+        }
+
+        YamlConfiguration data = new YamlConfiguration();
+        for (Map.Entry<UUID, PlayerProfile> entry : profiles.entrySet()) {
+            String path = "players." + entry.getKey();
+            PlayerProfile profile = entry.getValue();
+            data.set(path + ".exposure", profile.getExposure());
+            data.set(path + ".stage", profile.getStage().name());
+            data.set(path + ".last-anomaly", profile.getLastAnomalyAt());
+            data.set(path + ".last-stage-change", profile.getLastStageChangeAt());
+        }
+
+        try {
+            data.save(file);
+        } catch (IOException exception) {
+            plugin.getLogger().severe("Could not save player profiles: " + exception.getMessage());
+        }
+    }
+}
