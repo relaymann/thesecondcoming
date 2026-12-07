@@ -141,7 +141,8 @@ public final class DiscoveryGenerator implements Listener {
 
     private void generateIfSuitable(Chunk chunk) {
         World world = chunk.getWorld();
-        if (!world.isChunkLoaded(chunk.getX(), chunk.getZ())) {
+        if (world.getEnvironment() != World.Environment.NORMAL
+            || !world.isChunkLoaded(chunk.getX(), chunk.getZ())) {
             return;
         }
 
