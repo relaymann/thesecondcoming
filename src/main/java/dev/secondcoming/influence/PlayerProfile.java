@@ -1,26 +1,20 @@
 package dev.secondcoming.influence;
 
 public final class PlayerProfile {
-    private final String playerId;
     private double exposure;
     private InfluenceStage stage;
     private long lastAnomalyAt;
     private long lastStageChangeAt;
 
     public PlayerProfile(String playerId) {
-        this(playerId, 0.0, InfluenceStage.CONTACT, 0L, System.currentTimeMillis());
+        this(0.0, InfluenceStage.UNTOUCHED, 0L, System.currentTimeMillis());
     }
 
-    public PlayerProfile(String playerId, double exposure, InfluenceStage stage, long lastAnomalyAt, long lastStageChangeAt) {
-        this.playerId = playerId;
+    public PlayerProfile(double exposure, InfluenceStage stage, long lastAnomalyAt, long lastStageChangeAt) {
         this.exposure = Math.max(0.0, exposure);
-        this.stage = stage == null ? InfluenceStage.CONTACT : stage;
+        this.stage = stage == null ? InfluenceStage.UNTOUCHED : stage;
         this.lastAnomalyAt = Math.max(0L, lastAnomalyAt);
         this.lastStageChangeAt = Math.max(0L, lastStageChangeAt);
-    }
-
-    public String getPlayerId() {
-        return playerId;
     }
 
     public double getExposure() {
