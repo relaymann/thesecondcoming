@@ -39,6 +39,7 @@ discoveries:
     enabled: true
     chunks-per-structure: 2200
     minimum-distance-from-spawn: 384
+    artifact-chance: 0.62
     allowed-biomes:
       - plains
       - forest
