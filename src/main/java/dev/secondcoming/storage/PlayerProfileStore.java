@@ -40,16 +40,15 @@ public final class PlayerProfileStore {
                 UUID uuid = UUID.fromString(key);
                 String path = "players." + key;
                 double exposure = data.getDouble(path + ".exposure", 0.0);
-                String stageName = data.getString(path + ".stage", InfluenceStage.CONTACT.name());
+                String stageName = data.getString(path + ".stage", InfluenceStage.UNTOUCHED.name());
                 InfluenceStage stage;
                 try {
-                    stage = InfluenceStage.valueOf(stageName);
+                    stage = stageName == null ? InfluenceStage.UNTOUCHED : InfluenceStage.valueOf(stageName);
                 } catch (IllegalArgumentException exception) {
-                    stage = InfluenceStage.CONTACT;
+                    stage = InfluenceStage.UNTOUCHED;
                 }
 
                 PlayerProfile profile = new PlayerProfile(
-                    uuid.toString(),
                     exposure,
                     stage,
                     data.getLong(path + ".last-anomaly", 0L),
