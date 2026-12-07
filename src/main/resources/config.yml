@@ -19,8 +19,16 @@ anomalies:
   minimum-stage: INFLUENCE
   cooldown-minutes: 30
   chance-per-evaluation: 0.016
-  sound-volume: 0.35
-  sound-pitch: 0.65
+  sound-volume: 0.28
+  sound-pitch: 0.72
+
+fallen-angels:
+  memory-echoes:
+    enabled: true
+    cooldown-minutes: 90
+    chance-per-evaluation: 0.003
+    volume: 0.18
+    pitch: 0.82
 
 storage:
   save-interval-minutes: 5
