@@ -178,10 +178,12 @@ public final class InfluenceEngine implements Listener {
 
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
-        PlayerProfile profile = profiles.get(event.getPlayer().getUniqueId());
+        Player player = event.getPlayer();
+        PlayerProfile profile = profiles.get(player.getUniqueId());
         if (profile.getStage() == InfluenceStage.DEATH) {
             profile.setStage(InfluenceStage.FALLEN_ANGEL);
         }
+        lastMeaningfulMovement.put(player.getUniqueId(), System.currentTimeMillis());
     }
 
     @EventHandler(ignoreCancelled = true)
