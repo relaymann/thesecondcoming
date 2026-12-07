@@ -33,3 +33,21 @@ fallen-angels:
 
 storage:
   save-interval-minutes: 5
+
+discoveries:
+  structures:
+    enabled: true
+    chunks-per-structure: 2200
+    minimum-distance-from-spawn: 384
+    allowed-biomes:
+      - plains
+      - forest
+      - birch_forest
+      - old_growth_birch_forest
+      - taiga
+      - old_growth_pine_taiga
+      - old_growth_spruce_taiga
+      - meadow
+      - windswept_hills
+      - windswept_forest
+      - savanna
