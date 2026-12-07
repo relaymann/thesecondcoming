@@ -249,7 +249,15 @@ public final class InfluenceEngine implements Listener {
 
         float volume = (float) plugin.getConfig().getDouble("fallen-angels.memory-echoes.volume", 0.18);
         float pitch = (float) plugin.getConfig().getDouble("fallen-angels.memory-echoes.pitch", 0.82);
-        player.playSound(player.getLocation(), "minecraft:entity.player.levelup", SoundCategory.PLAYERS, volume, pitch);
+        String[] echoes = {
+            "minecraft:block.amethyst_block.chime",
+            "minecraft:block.wooden_door.open",
+            "minecraft:block.chest.open",
+            "minecraft:block.chain.step",
+            "minecraft:block.note_block.bell"
+        };
+        String echo = echoes[ThreadLocalRandom.current().nextInt(echoes.length)];
+        player.playSound(player.getLocation(), echo, SoundCategory.AMBIENT, volume, pitch);
         profile.markAnomaly();
     }
 
