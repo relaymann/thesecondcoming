@@ -1,0 +1,21 @@
+progression:
+  enabled: true
+  evaluation-interval-seconds: 60
+  minimum-distance-from-spawn: 128
+  isolation-radius: 48
+  exposure:
+    contact: 20
+    influence: 90
+    intrusion: 300
+    takeover: 720
+
+anomalies:
+  enabled: true
+  minimum-stage: INFLUENCE
+  cooldown-minutes: 30
+  chance-per-evaluation: 0.016
+  sound-volume: 0.35
+  sound-pitch: 0.65
+
+storage:
+  save-interval-minutes: 5
