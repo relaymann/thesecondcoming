@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 
 public final class DiscoveryGenerator implements Listener {
     private static final Set<Material> NATURAL_GROUND = Set.of(
@@ -110,7 +109,8 @@ public final class DiscoveryGenerator implements Listener {
             return;
         }
 
-        int baseY = world.getHighestBlockYAt(x, z);
+        int surfaceY = world.getHighestBlockYAt(x, z);
+        int baseY = surfaceY + 1;
         if (baseY <= world.getMinHeight() + 2 || baseY >= world.getMaxHeight() - 8) {
             return;
         }
@@ -146,8 +146,8 @@ public final class DiscoveryGenerator implements Listener {
                     return false;
                 }
                 for (int dy = 0; dy <= 4; dy++) {
-                    Material type = world.getBlockAt(x + dx, y + dy, z + dz).getType();
-                    if (!type.isAir() && !type.isReplaceable()) {
+                    Block block = world.getBlockAt(x + dx, y + dy, z + dz);
+                    if (!block.isPassable()) {
                         return false;
                     }
                 }
