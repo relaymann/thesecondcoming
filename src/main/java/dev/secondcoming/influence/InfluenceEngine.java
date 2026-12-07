@@ -196,7 +196,11 @@ public final class InfluenceEngine implements Listener {
             return;
         }
 
-        playDirectionalAnomaly(player);
+        if (ThreadLocalRandom.current().nextInt(5) == 0) {
+            playLightFlicker(player);
+        } else {
+            playDirectionalAnomaly(player);
+        }
         profile.markAnomaly();
     }
 
@@ -224,6 +228,44 @@ public final class InfluenceEngine implements Listener {
 
     private double clampChance(double chance) {
         return Math.max(0.0, Math.min(1.0, chance));
+    }
+
+    private void playLightFlicker(Player player) {
+        Location origin = player.getLocation();
+        int radius = 4;
+        java.util.List<Location> candidates = new java.util.ArrayList<>();
+
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -2; y <= 3; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    Location candidate = origin.clone().add(x, y, z);
+                    if (!candidate.getChunk().isLoaded()) {
+                        continue;
+                    }
+                    org.bukkit.block.Block block = candidate.getBlock();
+                    if (block.getLightLevel() > 0
+                        && !block.getType().isAir()
+                        && !(block.getState() instanceof org.bukkit.block.TileState)) {
+                        candidates.add(block.getLocation());
+                    }
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            playDirectionalAnomaly(player);
+            return;
+        }
+
+        Location target = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+        player.sendBlockChange(target, org.bukkit.Material.AIR.createBlockData());
+        long restoreDelay = ThreadLocalRandom.current().nextLong(10L, 31L);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline() && player.getWorld().equals(target.getWorld())) {
+                org.bukkit.block.Block block = target.getBlock();
+                player.sendBlockChange(target, block.getBlockData());
+            }
+        }, restoreDelay);
     }
 
     private void playDirectionalAnomaly(Player player) {
