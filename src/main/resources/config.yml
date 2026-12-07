@@ -3,6 +3,8 @@ progression:
   evaluation-interval-seconds: 60
   minimum-distance-from-spawn: 128
   isolation-radius: 48
+  underground-y: 48
+  maximum-underground-light: 2
   exposure:
     contact: 20
     influence: 90
