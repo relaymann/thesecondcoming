@@ -239,7 +239,7 @@ public final class InfluenceEngine implements Listener {
             for (int y = -2; y <= 3; y++) {
                 for (int z = -radius; z <= radius; z++) {
                     Location candidate = origin.clone().add(x, y, z);
-                    if (!candidate.getChunk().isLoaded()) {
+                    if (!origin.getWorld().isChunkLoaded(candidate.getBlockX() >> 4, candidate.getBlockZ() >> 4)) {
                         continue;
                     }
                     org.bukkit.block.Block block = candidate.getBlock();
