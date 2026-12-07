@@ -11,9 +11,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -22,6 +26,7 @@ public final class InfluenceEngine implements Listener {
     private final SecondComingPlugin plugin;
     private final PlayerProfileStore profiles;
     private final Set<UUID> scheduledTransformations = new HashSet<>();
+    private final Map<UUID, Long> lastMeaningfulMovement = new HashMap<>();
     private BukkitTask task;
 
     public InfluenceEngine(SecondComingPlugin plugin, PlayerProfileStore profiles) {
@@ -33,6 +38,7 @@ public final class InfluenceEngine implements Listener {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
+            lastMeaningfulMovement.put(player.getUniqueId(), System.currentTimeMillis());
             scheduleTransformation(player);
         }
 
@@ -51,11 +57,12 @@ public final class InfluenceEngine implements Listener {
             task = null;
         }
         scheduledTransformations.clear();
+        lastMeaningfulMovement.clear();
     }
 
     private void evaluatePlayers() {
         for (Player player : plugin.getServer().getOnlinePlayers()) {
-            if (!isEligible(player)) {
+            if (!isEligible(player) || !hasRecentActivity(player)) {
                 continue;
             }
 
@@ -155,7 +162,27 @@ public final class InfluenceEngine implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
+        lastMeaningfulMovement.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
         scheduleTransformation(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        if (event.getTo() == null || event.getFrom().distanceSquared(event.getTo()) < 0.25) {
+            return;
+        }
+        lastMeaningfulMovement.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        lastMeaningfulMovement.remove(event.getPlayer().getUniqueId());
+    }
+
+    private boolean hasRecentActivity(Player player) {
+        long activityWindow = Math.max(30L, plugin.getConfig().getLong("progression.activity-window-seconds", 300L)) * 1000L;
+        long lastMoved = lastMeaningfulMovement.getOrDefault(player.getUniqueId(), 0L);
+        return System.currentTimeMillis() - lastMoved <= activityWindow;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
