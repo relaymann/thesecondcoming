@@ -85,6 +85,26 @@ public final class DiscoveryGenerator implements Listener {
             "The upper chamber is drawn with seven doors. The key has eight teeth.",
             "The architect's notes insist that one door was added after the building was sealed.",
             "The diagram is older than the building."
+        )),
+        new Artifact("The Empty Place in the Choir", List.of(
+            "The oldest hymn leaves a pause between the sixth and eighth names.",
+            "The copyist says the seventh name was forbidden. The cantor says it was never given.",
+            "A later version fills the silence with a name found nowhere else."
+        )),
+        new Artifact("A Record of the First Voice", List.of(
+            "The witness remembers a voice before there was a sky to carry it.",
+            "The second witness says the voice came from above. The third says it came from the sealed room.",
+            "All three accounts bear the same handwriting."
+        )),
+        new Artifact("The White King's Mercy", List.of(
+            "The figure offered to return everything that had been taken.",
+            "The village accepted. The list of what was returned contains one additional name.",
+            "No surviving copy agrees on who that name belonged to."
+        )),
+        new Artifact("The Unfinished Genealogy", List.of(
+            "A line has been added between the messenger and the fallen.",
+            "The ink is older than the page. The page is older than the book.",
+            "The final entry is written in the reader's hand."
         ))
     );
 
