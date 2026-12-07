@@ -1,0 +1,49 @@
+package dev.secondcoming.influence;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PlayerProfileTest {
+    @Test
+    void startsWithoutInfluence() {
+        PlayerProfile profile = new PlayerProfile();
+
+        assertEquals(InfluenceStage.UNTOUCHED, profile.getStage());
+        assertEquals(0.0, profile.getExposure());
+    }
+
+    @Test
+    void onlyAcceptsPositiveFiniteExposure() {
+        PlayerProfile profile = new PlayerProfile();
+
+        profile.addExposure(4.5);
+        profile.addExposure(-2.0);
+        profile.addExposure(Double.NaN);
+        profile.addExposure(Double.POSITIVE_INFINITY);
+
+        assertEquals(4.5, profile.getExposure());
+    }
+
+    @Test
+    void stageProgressionCannotMoveBackwards() {
+        PlayerProfile profile = new PlayerProfile();
+
+        profile.setStage(InfluenceStage.TAKEOVER);
+        profile.setStage(InfluenceStage.INFLUENCE);
+        profile.setStage(InfluenceStage.CONTACT);
+
+        assertEquals(InfluenceStage.TAKEOVER, profile.getStage());
+    }
+
+    @Test
+    void stageChangesUpdateTheirTimestamp() {
+        PlayerProfile profile = new PlayerProfile();
+        long before = System.currentTimeMillis();
+
+        profile.setStage(InfluenceStage.CONTACT);
+
+        assertTrue(profile.getLastStageChangeAt() >= before);
+    }
+}
