@@ -6,5 +6,6 @@ public enum InfluenceStage {
     INFLUENCE,
     INTRUSION,
     TAKEOVER,
+    DEATH,
     FALLEN_ANGEL
 }
