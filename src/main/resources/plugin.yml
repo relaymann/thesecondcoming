@@ -1,0 +1,6 @@
+name: SecondComing
+version: '${version}'
+main: dev.secondcoming.SecondComingPlugin
+api-version: '26.3'
+description: A hidden supernatural layer beneath an otherwise ordinary SMP.
+load: POSTWORLD
