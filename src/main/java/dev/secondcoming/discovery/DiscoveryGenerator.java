@@ -133,7 +133,7 @@ public final class DiscoveryGenerator implements Listener {
             return;
         }
 
-        String biome = world.getBiome(x, world.getHighestBlockYAt(x, z), z).name().toLowerCase(Locale.ROOT);
+        String biome = world.getBiome(x, world.getHighestBlockYAt(x, z), z).getKey().getKey().toLowerCase(Locale.ROOT);
         List<String> allowed = plugin.getConfig().getStringList("discoveries.structures.allowed-biomes");
         if (!allowed.isEmpty() && !allowed.contains(biome)) {
             return;
@@ -149,10 +149,10 @@ public final class DiscoveryGenerator implements Listener {
         int maxY = Integer.MIN_VALUE;
         for (int dx = -3; dx <= 3; dx += 3) {
             for (int dz = -3; dz <= 3; dz += 3) {
-                int surfaceY = world.getHighestBlockYAt(x + dx, z + dz);
-                minY = Math.min(minY, surfaceY);
-                maxY = Math.max(maxY, surfaceY);
-                Material ground = world.getBlockAt(x + dx, surfaceY - 1, z + dz).getType();
+                int cornerY = world.getHighestBlockYAt(x + dx, z + dz);
+                minY = Math.min(minY, cornerY);
+                maxY = Math.max(maxY, cornerY);
+                Material ground = world.getBlockAt(x + dx, cornerY, z + dz).getType();
                 if (!NATURAL_GROUND.contains(ground)) {
                     return;
                 }
