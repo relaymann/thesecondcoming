@@ -229,7 +229,7 @@ public final class InfluenceEngine implements Listener {
 
         int flickerChance = profile.getStage().ordinal() >= InfluenceStage.INTRUSION.ordinal() ? 4 : 9;
         if (ThreadLocalRandom.current().nextInt(flickerChance) == 0) {
-            playLightFlicker(player);
+            playLightFlicker(player, profile.getStage());
         } else {
             playDirectionalAnomaly(player, profile.getStage());
         }
@@ -262,7 +262,7 @@ public final class InfluenceEngine implements Listener {
         return Math.max(0.0, Math.min(1.0, chance));
     }
 
-    private void playLightFlicker(Player player) {
+    private void playLightFlicker(Player player, InfluenceStage stage) {
         Location origin = player.getLocation();
         int radius = 4;
         java.util.List<Location> candidates = new java.util.ArrayList<>();
@@ -285,7 +285,7 @@ public final class InfluenceEngine implements Listener {
         }
 
         if (candidates.isEmpty()) {
-            playDirectionalAnomaly(player);
+            playDirectionalAnomaly(player, stage);
             return;
         }
 
