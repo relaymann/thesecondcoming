@@ -88,7 +88,7 @@ public final class ForgottenLandGatewayGenerator implements Listener {
         if (random.nextInt(denominator) != 0) {
             return;
         }
-        int y = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING);
+        int y = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING) + 1;
         if (!isClearNaturalArea(world, centerX, y, centerZ, 5, 7)) {
             return;
         }
