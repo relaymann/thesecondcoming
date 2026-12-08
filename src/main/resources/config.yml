@@ -84,12 +84,12 @@ forgotten-land:
   structures:
     enabled: true
     small:
-      region-size-chunks: 32
-      region-chance: 0.68
+      region-size-chunks: 48
+      region-chance: 0.18
     landmarks:
       enabled: true
-      region-size-chunks: 96
-      region-chance: 0.52
+      region-size-chunks: 128
+      region-chance: 0.08
   gateways:
     entrance:
       enabled: true
