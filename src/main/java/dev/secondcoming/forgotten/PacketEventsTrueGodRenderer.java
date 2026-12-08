@@ -46,11 +46,11 @@ public final class PacketEventsTrueGodRenderer implements TrueGodManifestation.R
 
         PacketEvents.getAPI().getPlayerManager().sendPacket(viewer,
             new WrapperPlayServerEntityEquipment(entityId, List.of(
-                new Equipment(EquipmentSlot.HEAD, SpigotConversionUtil.fromBukkitItemStack(
+                new Equipment(EquipmentSlot.HELMET, SpigotConversionUtil.fromBukkitItemStack(
                     new ItemStack(Material.WHITE_CONCRETE))),
-                new Equipment(EquipmentSlot.CHEST, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_CHESTPLATE))),
-                new Equipment(EquipmentSlot.LEGS, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_LEGGINGS))),
-                new Equipment(EquipmentSlot.FEET, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_BOOTS)))
+                new Equipment(EquipmentSlot.CHEST_PLATE, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_CHESTPLATE))),
+                new Equipment(EquipmentSlot.LEGGINGS, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_LEGGINGS))),
+                new Equipment(EquipmentSlot.BOOTS, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_BOOTS)))
             ))
         );
         return entityId;
