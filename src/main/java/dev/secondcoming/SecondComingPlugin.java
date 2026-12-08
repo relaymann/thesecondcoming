@@ -64,7 +64,7 @@ public final class SecondComingPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ForgottenLandGatewayListener(
             this, forgottenLand, forgottenLandDataStore
         ), this);
-        trueGodManifestation = new TrueGodManifestation(this, forgottenLand);
+        trueGodManifestation = new TrueGodManifestation(this, forgottenLand, forgottenLandDataStore);
         trueGodManifestation.start();
 
         influenceEngine = new InfluenceEngine(this, profileStore);
