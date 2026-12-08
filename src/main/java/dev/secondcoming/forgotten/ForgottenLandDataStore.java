@@ -40,6 +40,12 @@ public final class ForgottenLandDataStore {
                 )
                 """);
             statement.execute("""
+                CREATE TABLE IF NOT EXISTS forgotten_true_god_sightings (
+                    player_uuid TEXT PRIMARY KEY NOT NULL,
+                    last_seen INTEGER NOT NULL
+                )
+                """);
+            statement.execute("""
                 CREATE TABLE IF NOT EXISTS forgotten_locations (
                     location_key TEXT PRIMARY KEY NOT NULL,
                     world_name TEXT NOT NULL,
@@ -197,6 +203,39 @@ public final class ForgottenLandDataStore {
         } catch (SQLException exception) {
             logger.severe("Could not load a Forgotten Land gateway location: " + exception.getMessage());
             return null;
+        }
+    }
+
+    public synchronized long getLastTrueGodSighting(UUID playerId) {
+        if (connection == null) {
+            return 0L;
+        }
+        try (PreparedStatement statement = connection.prepareStatement(
+            "SELECT last_seen FROM forgotten_true_god_sightings WHERE player_uuid = ?")) {
+            statement.setString(1, playerId.toString());
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? result.getLong("last_seen") : 0L;
+            }
+        } catch (SQLException exception) {
+            logger.severe("Could not read a true-God sighting record: " + exception.getMessage());
+            return System.currentTimeMillis();
+        }
+    }
+
+    public synchronized void saveTrueGodSighting(UUID playerId, long timestamp) {
+        if (connection == null) {
+            return;
+        }
+        try (PreparedStatement statement = connection.prepareStatement("""
+            INSERT INTO forgotten_true_god_sightings (player_uuid, last_seen)
+            VALUES (?, ?)
+            ON CONFLICT(player_uuid) DO UPDATE SET last_seen = excluded.last_seen
+            """)) {
+            statement.setString(1, playerId.toString());
+            statement.setLong(2, timestamp);
+            statement.executeUpdate();
+        } catch (SQLException exception) {
+            logger.severe("Could not save a true-God sighting record: " + exception.getMessage());
         }
     }
 
