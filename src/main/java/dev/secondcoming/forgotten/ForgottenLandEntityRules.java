@@ -6,7 +6,7 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.MobSpawnEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -38,7 +38,7 @@ public final class ForgottenLandEntityRules implements Listener {
     }
 
     @EventHandler
-    public void onMobSpawn(MobSpawnEvent event) {
+    public void onMobSpawn(CreatureSpawnEvent event) {
         if (!dimension.isForgottenLand(event.getLocation().getWorld())) {
             return;
         }
