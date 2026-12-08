@@ -1,13 +1,24 @@
 package dev.secondcoming;
 
 import dev.secondcoming.discovery.DiscoveryGenerator;
+import dev.secondcoming.forgotten.ForgottenLandDataStore;
+import dev.secondcoming.forgotten.ForgottenLandDeathProtection;
+import dev.secondcoming.forgotten.ForgottenLandEntityRules;
+import dev.secondcoming.forgotten.ForgottenLandGatewayGenerator;
+import dev.secondcoming.forgotten.ForgottenLandGatewayListener;
+import dev.secondcoming.forgotten.ForgottenLandService;
+import dev.secondcoming.forgotten.ForgottenLandStructureGenerator;
 import dev.secondcoming.influence.InfluenceEngine;
 import dev.secondcoming.manifestation.FalseGodManifestation;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
+
 public final class SecondComingPlugin extends JavaPlugin {
     private PlayerProfileStore profileStore;
+    private ForgottenLandDataStore forgottenLandDataStore;
+    private ForgottenLandService forgottenLand;
     private InfluenceEngine influenceEngine;
     private FalseGodManifestation falseGodManifestation;
 
@@ -18,11 +29,37 @@ public final class SecondComingPlugin extends JavaPlugin {
         profileStore = new PlayerProfileStore(this);
         try {
             profileStore.load();
+            forgottenLandDataStore = new ForgottenLandDataStore(
+                new File(getDataFolder(), "secondcoming.db"),
+                getLogger()
+            );
+            forgottenLandDataStore.load();
+        } catch (Exception exception) {
+            getLogger().severe("Could not initialize persistent plugin storage: " + exception.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        forgottenLand = new ForgottenLandService(this);
+        try {
+            forgottenLand.load();
         } catch (IllegalStateException exception) {
             getLogger().severe(exception.getMessage());
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+
+        getServer().getPluginManager().registerEvents(new ForgottenLandDeathProtection(
+            this, forgottenLandDataStore, ForgottenLandService.WORLD_NAME
+        ), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandEntityRules(this, forgottenLand), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandStructureGenerator(this, forgottenLand), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandGatewayGenerator(
+            this, forgottenLand, forgottenLandDataStore
+        ), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandGatewayListener(
+            this, forgottenLand, forgottenLandDataStore
+        ), this);
 
         influenceEngine = new InfluenceEngine(this, profileStore);
         influenceEngine.start();
@@ -47,6 +84,12 @@ public final class SecondComingPlugin extends JavaPlugin {
         if (profileStore != null) {
             profileStore.save();
             profileStore.close();
+        }
+        if (forgottenLandDataStore != null) {
+            forgottenLandDataStore.close();
+        }
+        if (forgottenLand != null && forgottenLand.world() != null) {
+            forgottenLand.world().save();
         }
     }
 }
