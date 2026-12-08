@@ -6,16 +6,11 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.Chest;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
@@ -24,89 +19,6 @@ public final class DiscoveryGenerator implements Listener {
     private static final Set<Material> NATURAL_GROUND = Set.of(
         Material.GRASS_BLOCK, Material.DIRT, Material.COARSE_DIRT,
         Material.PODZOL, Material.MOSS_BLOCK, Material.SAND, Material.RED_SAND
-    );
-
-    private static final List<Artifact> ARTIFACTS = List.of(
-        new Artifact("A Copy With No Date", List.of(
-            "The keeper insists this was copied from the first account. The first account names no keeper.",
-            "The messengers arrived before the doors were opened. Their names were written down afterward.",
-            "One line has been scraped away so carefully that the paper is thinner there."
-        )),
-        new Artifact("On the White Figure", List.of(
-            "It stood where the light ended. No shadow followed it.",
-            "The witness called it merciful. The next page records that the witness would no longer speak.",
-            "A later hand has added: do not mistake the face for the name."
-        )),
-        new Artifact("A Fragment of the Register", List.of(
-            "Those admitted: seven. Those sent away: seven. Those remembered: six.",
-            "The seventh entry appears in every copy, but never in the same place.",
-            "The margin reads: we were told not to count again."
-        )),
-        new Artifact("The Unfinished Homily", List.of(
-            "If the voice asks for your certainty, ask why it fears your doubt.",
-            "A true name was spoken once beneath the earth. The congregation disagreed on who answered.",
-            "This page ends in the middle of a sentence. The ink is dry."
-        )),
-        new Artifact("Notes from the Lower Chapel", List.of(
-            "The eastern wall is older than the foundation beneath it.",
-            "There are marks on the inside of the sealed door. None are on the outside.",
-            "The architect's plan shows no door here."
-        )),
-        new Artifact("A Letter Never Sent", List.of(
-            "You said the white one would know us. It knew our names before we gave them.",
-            "I heard the same promise from the other side of the hill. The voice was identical.",
-            "If you find this, do not assume the writer escaped."
-        )),
-        new Artifact("The Names of the Messengers", List.of(
-            "The old list names Michael first. The newer list places him last.",
-            "A third copy has a space where the name should be. The scribe insists it was always blank.",
-            "No two copies agree on who carried the warning."
-        )),
-        new Artifact("A Witness at the Garden Wall", List.of(
-            "The gate was closed before the exile. I remember because I was standing outside it.",
-            "The gardener says there was never a gate.",
-            "Both accounts bear the same seal."
-        )),
-        new Artifact("The Second Covenant", List.of(
-            "The promise was made to the living. The signature belongs to someone not yet born.",
-            "The witness denies being present. His mark is on every surviving copy.",
-            "A note in the binding says: this is not the first version."
-        )),
-        new Artifact("An Account of the Accuser", List.of(
-            "He was called an enemy in the sermon and an advocate in the record.",
-            "The judge's seat was empty. The verdict was already written.",
-            "The final line has been copied in a different hand: who appointed the judge?"
-        )),
-        new Artifact("The Unnumbered Psalm", List.of(
-            "We sang toward the light. Something answered from behind the altar.",
-            "The cantor stopped at the same word in every performance.",
-            "The congregation remembers a different ending."
-        )),
-        new Artifact("A Diagram of the Heavens", List.of(
-            "The upper chamber is drawn with seven doors. The key has eight teeth.",
-            "The architect's notes insist that one door was added after the building was sealed.",
-            "The diagram is older than the building."
-        )),
-        new Artifact("The Empty Place in the Choir", List.of(
-            "The oldest hymn leaves a pause between the sixth and eighth names.",
-            "The copyist says the seventh name was forbidden. The cantor says it was never given.",
-            "A later version fills the silence with a name found nowhere else."
-        )),
-        new Artifact("A Record of the First Voice", List.of(
-            "The witness remembers a voice before there was a sky to carry it.",
-            "The second witness says the voice came from above. The third says it came from the sealed room.",
-            "All three accounts bear the same handwriting."
-        )),
-        new Artifact("The White King's Mercy", List.of(
-            "The figure offered to return everything that had been taken.",
-            "The village accepted. The list of what was returned contains one additional name.",
-            "No surviving copy agrees on who that name belonged to."
-        )),
-        new Artifact("The Unfinished Genealogy", List.of(
-            "A line has been added between the messenger and the fallen.",
-            "The ink is older than the page. The page is older than the book.",
-            "The final entry is written in the reader's hand."
-        ))
     );
 
     private final JavaPlugin plugin;
@@ -219,18 +131,6 @@ public final class DiscoveryGenerator implements Listener {
             buildFoundation(world, x, y, z, random);
         }
 
-        double artifactChance = Math.max(0.0, Math.min(1.0,
-            plugin.getConfig().getDouble("discoveries.structures.artifact-chance", 0.62)));
-        if (random.nextDouble() < artifactChance) {
-            int chestX = x + (random.nextBoolean() ? 1 : -1);
-            int chestZ = z + (random.nextBoolean() ? 1 : -1);
-            Block chestBlock = world.getBlockAt(chestX, y, chestZ);
-            chestBlock.setType(Material.CHEST, false);
-            if (chestBlock.getState() instanceof Chest chest) {
-                chest.getBlockInventory().addItem(createArtifact(random));
-                chest.update(true, false);
-            }
-        }
     }
 
     private void buildEnclosure(World world, int x, int y, int z, Random random) {
@@ -290,23 +190,4 @@ public final class DiscoveryGenerator implements Listener {
         world.getBlockAt(x + 2, y, z - 2).setType(Material.STONE_BRICK_WALL, false);
     }
 
-    private ItemStack createArtifact(Random random) {
-        Artifact artifact = ARTIFACTS.get(random.nextInt(ARTIFACTS.size()));
-        ItemStack book = new ItemStack(Material.WRITTEN_BOOK);
-        if (book.getItemMeta() instanceof BookMeta meta) {
-            meta.setTitle(artifact.title());
-            meta.setAuthor("Unknown");
-            meta.setGeneration(BookMeta.Generation.ORIGINAL);
-            List<String> pages = new ArrayList<>();
-            for (String page : artifact.pages()) {
-                pages.add(page);
-            }
-            meta.setPages(pages);
-            book.setItemMeta(meta);
-        }
-        return book;
-    }
-
-    private record Artifact(String title, List<String> pages) {
-    }
 }
