@@ -139,7 +139,7 @@ public final class FalseGodManifestation {
             entity.setCollidable(false);
             EntityEquipment equipment = entity.getEquipment();
             if (equipment != null) {
-                equipment.setHelmet(new ItemStack(Material.WHITE_CONCRETE));
+                equipment.setHelmet(new ItemStack(Material.LIGHT_GRAY_CONCRETE));
                 equipment.setChestplate(whiteArmor(Material.LEATHER_CHESTPLATE));
                 equipment.setLeggings(whiteArmor(Material.LEATHER_LEGGINGS));
                 equipment.setBoots(whiteArmor(Material.LEATHER_BOOTS));
@@ -181,7 +181,7 @@ public final class FalseGodManifestation {
                 double forwardX = -Math.sin(facing) * 0.19;
                 double forwardZ = Math.cos(facing) * 0.19;
                 Particle.DustOptions eyes = new Particle.DustOptions(
-                    Color.fromRGB(76, 0, 8), 0.7f);
+                    Color.fromRGB(48, 8, 12), 0.28f);
                 viewer.spawnParticle(Particle.DUST,
                     head.clone().add(forwardX - 0.105, 0.0, forwardZ), 1, 0.0, 0.0, 0.0, 0.0, eyes);
                 viewer.spawnParticle(Particle.DUST,
