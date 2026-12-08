@@ -63,6 +63,9 @@ public final class InfluenceEngine implements Listener {
 
     private void evaluatePlayers() {
         for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
+                continue;
+            }
             PlayerProfile profile = profiles.get(player.getUniqueId());
             if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
                 if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead() && hasRecentActivity(player)) {
@@ -90,6 +93,9 @@ public final class InfluenceEngine implements Listener {
     }
 
     private boolean isEligible(Player player) {
+        if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
+            return false;
+        }
         if (player.getGameMode() != GameMode.SURVIVAL || player.isDead() || player.isSleeping()) {
             return false;
         }
@@ -143,6 +149,9 @@ public final class InfluenceEngine implements Listener {
     }
 
     private void scheduleTransformation(Player player) {
+        if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
+            return;
+        }
         PlayerProfile profile = profiles.get(player.getUniqueId());
         if (profile.getStage() != InfluenceStage.TAKEOVER
             || !scheduledTransformations.add(player.getUniqueId())) {
@@ -211,6 +220,9 @@ public final class InfluenceEngine implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerDeath(PlayerDeathEvent event) {
+        if (event.getEntity().getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
+            return;
+        }
         PlayerProfile profile = profiles.get(event.getEntity().getUniqueId());
         if (profile.getStage() != InfluenceStage.TAKEOVER) {
             return;
