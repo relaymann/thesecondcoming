@@ -3,6 +3,7 @@ package dev.secondcoming.forgotten;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.GameRule;
+import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -55,7 +56,7 @@ public final class ForgottenLandService {
         }
         int x = 0;
         int z = 0;
-        int floorY = world.getHighestBlockYAt(x, z);
+        int floorY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
         if (world.getBlockAt(x, floorY, z).getType() != Material.GRASS_BLOCK) {
             return;
         }
