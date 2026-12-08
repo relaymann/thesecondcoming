@@ -68,3 +68,44 @@ manifestations:
     minimum-distance: 48
     maximum-distance: 64
     duration-ticks: 60
+
+forgotten-land:
+  enabled: true
+  world-name: secondcoming_forgotten_land
+  surface:
+    height: 63
+    biome: plains
+    flat: true
+  atmosphere:
+    brighter-sky: true
+    brighter-nights: true
+    fog-distance: 112
+    fog-density: 0.34
+  structures:
+    enabled: true
+    small:
+      region-size-chunks: 32
+      region-chance: 0.68
+    landmarks:
+      region-size-chunks: 96
+      region-chance: 0.52
+  gateways:
+    entrance:
+      enabled: true
+      minimum-distance-from-spawn: 5000
+      chunks-per-gateway: 100000
+    exits:
+      enabled: true
+      chunks-per-gateway: 18000
+  entities:
+    vanilla-mobs: false
+    holy-only: true
+  true-god:
+    enabled: true
+    individual-sightings: true
+    chance-per-check: 0.00008
+    check-interval-seconds: 90
+    cooldown-minutes: 720
+    minimum-distance: 48
+    maximum-distance: 112
+    duration-ticks: 50
