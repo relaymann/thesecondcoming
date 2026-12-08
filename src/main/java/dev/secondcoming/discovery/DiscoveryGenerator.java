@@ -1,5 +1,6 @@
 package dev.secondcoming.discovery;
 
+import dev.secondcoming.forgotten.ForgottenLandService;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -116,7 +117,8 @@ public final class DiscoveryGenerator implements Listener {
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        if (!event.isNewChunk() || !plugin.getConfig().getBoolean("discoveries.structures.enabled", true)) {
+        if (!event.isNewChunk() || event.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)
+            || !plugin.getConfig().getBoolean("discoveries.structures.enabled", true)) {
             return;
         }
 
