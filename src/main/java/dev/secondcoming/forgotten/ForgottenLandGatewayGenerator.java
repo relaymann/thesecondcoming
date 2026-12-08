@@ -1,5 +1,6 @@
 package dev.secondcoming.forgotten;
 
+import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -66,7 +67,7 @@ public final class ForgottenLandGatewayGenerator implements Listener {
             return;
         }
 
-        int y = world.getHighestBlockYAt(centerX, centerZ) + 1;
+        int y = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING) + 1;
         if (!isClearNaturalArea(world, centerX, y, centerZ, 5, 7)) {
             return;
         }
@@ -87,7 +88,7 @@ public final class ForgottenLandGatewayGenerator implements Listener {
         if (random.nextInt(denominator) != 0) {
             return;
         }
-        int y = world.getHighestBlockYAt(centerX, centerZ);
+        int y = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING);
         if (!isClearNaturalArea(world, centerX, y, centerZ, 5, 7)) {
             return;
         }
