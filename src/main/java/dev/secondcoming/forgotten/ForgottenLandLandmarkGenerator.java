@@ -12,7 +12,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.Random;
 
 public final class ForgottenLandLandmarkGenerator implements Listener {
-    private static final int REGION_SIZE = 96;
     private final JavaPlugin plugin;
     private final ForgottenLandService dimension;
 
@@ -31,12 +30,13 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         World world = event.getWorld();
         int chunkX = event.getChunk().getX();
         int chunkZ = event.getChunk().getZ();
-        int regionX = Math.floorDiv(chunkX, REGION_SIZE);
-        int regionZ = Math.floorDiv(chunkZ, REGION_SIZE);
+        int regionSize = Math.max(32, plugin.getConfig().getInt("forgotten-land.structures.landmarks.region-size-chunks", 128));
+        int regionX = Math.floorDiv(chunkX, regionSize);
+        int regionZ = Math.floorDiv(chunkZ, regionSize);
 
         for (int rx = regionX - 1; rx <= regionX + 1; rx++) {
             for (int rz = regionZ - 1; rz <= regionZ + 1; rz++) {
-                Candidate candidate = candidate(world.getSeed(), rx, rz);
+                Candidate candidate = candidate(world.getSeed(), rx, rz, regionSize);
                 if (!candidate.selected()
                     || Math.abs(chunkX - candidate.chunkX()) > 1
                     || Math.abs(chunkZ - candidate.chunkZ()) > 1) {
@@ -47,10 +47,10 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         }
     }
 
-    private Candidate candidate(long seed, int regionX, int regionZ) {
+    private Candidate candidate(long seed, int regionX, int regionZ, int regionSize) {
         Random region = new Random(mix(seed, regionX, regionZ, 0x2C9277B5L));
-        int x = regionX * REGION_SIZE + region.nextInt(REGION_SIZE);
-        int z = regionZ * REGION_SIZE + region.nextInt(REGION_SIZE);
+        int x = regionX * regionSize + region.nextInt(regionSize);
+        int z = regionZ * regionSize + region.nextInt(regionSize);
         double chance = Math.max(0.0, Math.min(1.0,
             plugin.getConfig().getDouble("forgotten-land.structures.landmarks.region-chance", 0.52)));
         return new Candidate(region.nextDouble() < chance, x, z,
