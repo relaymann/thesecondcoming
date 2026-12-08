@@ -10,6 +10,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -72,6 +74,25 @@ public final class TrueGodManifestation implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         remove(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        hideFallbackSightings(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        hideFallbackSightings(event.getPlayer());
+    }
+
+    private void hideFallbackSightings(Player player) {
+        renderer.hideFrom(player);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                renderer.hideFrom(player);
+            }
+        });
     }
 
     private void checkPlayers() {
@@ -209,6 +230,7 @@ public final class TrueGodManifestation implements Listener {
         int spawn(Player viewer, Location location, float yaw);
         void destroy(Player viewer, int entityId);
         void lookAt(Player viewer, int entityId, float yaw);
+        void hideFrom(Player player);
     }
 
     private record Sight(int entityId, Location location, BukkitTask task) {
@@ -257,6 +279,15 @@ public final class TrueGodManifestation implements Listener {
             ArmorStand stand = stands.get(entityId);
             if (stand != null && stand.isValid()) {
                 stand.setRotation(yaw, 0.0f);
+            }
+        }
+
+        @Override
+        public void hideFrom(Player player) {
+            for (ArmorStand stand : stands.values()) {
+                if (stand.isValid() && stand.getWorld().equals(player.getWorld())) {
+                    player.hideEntity(plugin, stand);
+                }
             }
         }
 
