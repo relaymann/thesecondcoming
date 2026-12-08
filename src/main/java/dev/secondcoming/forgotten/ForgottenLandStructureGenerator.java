@@ -31,6 +31,9 @@ public final class ForgottenLandStructureGenerator implements Listener {
         World world = event.getWorld();
         int chunkX = event.getChunk().getX();
         int chunkZ = event.getChunk().getZ();
+        if (nearLandmarkCandidate(world.getSeed(), chunkX, chunkZ)) {
+            return;
+        }
 
         Candidate small = candidate(world.getSeed(), chunkX, chunkZ, 32, 0.68, 0x4F1BBCDC);
         if (small.matches()) {
@@ -42,6 +45,24 @@ public final class ForgottenLandStructureGenerator implements Listener {
         if (landmark.matches()) {
             build(world, chunkX, chunkZ, landmark.random(), true);
         }
+    }
+
+    private boolean nearLandmarkCandidate(long seed, int chunkX, int chunkZ) {
+        int regionX = Math.floorDiv(chunkX, 96);
+        int regionZ = Math.floorDiv(chunkZ, 96);
+        for (int rx = regionX - 1; rx <= regionX + 1; rx++) {
+            for (int rz = regionZ - 1; rz <= regionZ + 1; rz++) {
+                Random region = new Random(mix(seed, rx, rz, 0x2C9277B5L));
+                int anchorX = rx * 96 + region.nextInt(96);
+                int anchorZ = rz * 96 + region.nextInt(96);
+                if (region.nextDouble() < 0.52
+                    && Math.abs(chunkX - anchorX) <= 1
+                    && Math.abs(chunkZ - anchorZ) <= 1) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private Candidate candidate(long seed, int chunkX, int chunkZ, int regionSize, double chance, long salt) {
