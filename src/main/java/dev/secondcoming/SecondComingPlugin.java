@@ -8,6 +8,7 @@ import dev.secondcoming.forgotten.ForgottenLandGatewayGenerator;
 import dev.secondcoming.forgotten.ForgottenLandGatewayListener;
 import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.forgotten.ForgottenLandStructureGenerator;
+import dev.secondcoming.forgotten.TrueGodManifestation;
 import dev.secondcoming.influence.InfluenceEngine;
 import dev.secondcoming.manifestation.FalseGodManifestation;
 import dev.secondcoming.storage.PlayerProfileStore;
@@ -19,6 +20,7 @@ public final class SecondComingPlugin extends JavaPlugin {
     private PlayerProfileStore profileStore;
     private ForgottenLandDataStore forgottenLandDataStore;
     private ForgottenLandService forgottenLand;
+    private TrueGodManifestation trueGodManifestation;
     private InfluenceEngine influenceEngine;
     private FalseGodManifestation falseGodManifestation;
 
@@ -62,6 +64,8 @@ public final class SecondComingPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ForgottenLandGatewayListener(
             this, forgottenLand, forgottenLandDataStore
         ), this);
+        trueGodManifestation = new TrueGodManifestation(this, forgottenLand);
+        trueGodManifestation.start();
 
         influenceEngine = new InfluenceEngine(this, profileStore);
         influenceEngine.start();
@@ -82,6 +86,9 @@ public final class SecondComingPlugin extends JavaPlugin {
         }
         if (influenceEngine != null) {
             influenceEngine.stop();
+        }
+        if (trueGodManifestation != null) {
+            trueGodManifestation.stop();
         }
         if (profileStore != null) {
             profileStore.save();
