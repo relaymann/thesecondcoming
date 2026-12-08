@@ -181,7 +181,7 @@ public final class FalseGodManifestation {
                 double forwardX = -Math.sin(facing) * 0.19;
                 double forwardZ = Math.cos(facing) * 0.19;
                 Particle.DustOptions eyes = new Particle.DustOptions(
-                    Color.fromRGB(48, 8, 12), 0.28f);
+                    Color.fromRGB(48, 8, 12), 0.22f);
                 viewer.spawnParticle(Particle.DUST,
                     head.clone().add(forwardX - 0.105, 0.0, forwardZ), 1, 0.0, 0.0, 0.0, 0.0, eyes);
                 viewer.spawnParticle(Particle.DUST,
@@ -196,7 +196,7 @@ public final class FalseGodManifestation {
         ItemStack item = new ItemStack(material);
         LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
         if (meta != null) {
-            meta.setColor(Color.WHITE);
+            meta.setColor(Color.fromRGB(205, 205, 205));
             item.setItemMeta(meta);
         }
         return item;
