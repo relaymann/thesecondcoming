@@ -77,12 +77,16 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
             return;
         }
 
-        int type = candidate.random().nextInt(4);
+        int type = candidate.random().nextInt(8);
         switch (type) {
             case 0 -> buildCathedral(world, centerX, groundY, centerZ);
             case 1 -> buildCastle(world, centerX, groundY, centerZ);
             case 2 -> buildMonastery(world, centerX, groundY, centerZ);
-            default -> buildFallenCity(world, centerX, groundY, centerZ);
+            case 3 -> buildFallenCity(world, centerX, groundY, centerZ);
+            case 4 -> buildWatcher(world, centerX, groundY, centerZ);
+            case 5 -> buildSevenAltars(world, centerX, groundY, centerZ);
+            case 6 -> buildThreshold(world, centerX, groundY, centerZ);
+            default -> buildLastResidence(world, centerX, groundY, centerZ);
         }
         Block marker = world.getBlockAt(centerX, groundY + 1, centerZ);
         marker.setType(Material.BELL, false);
@@ -102,7 +106,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
                 if (world.getBlockAt(x + dx, y, z + dz).getType() != Material.GRASS_BLOCK) {
                     return false;
                 }
-                for (int dy = 1; dy <= 18; dy++) {
+                for (int dy = 1; dy <= 26; dy++) {
                     Material type = world.getBlockAt(x + dx, y + dy, z + dz).getType();
                     if (type != Material.AIR && type != Material.LIGHT) {
                         return false;
@@ -111,6 +115,121 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
             }
         }
         return true;
+    }
+
+    private void buildWatcher(World world, int x, int y, int z) {
+        fill(world, x - 7, y, z - 7, x + 7, y, z + 7, Material.MOSSY_STONE_BRICKS);
+        for (int level = 1; level <= 5; level++) {
+            fill(world, x - 5, y + level, z - 5, x + 5, y + level, z + 5, Material.STONE_BRICKS);
+        }
+        fill(world, x - 3, y + 6, z - 3, x + 3, y + 6, z + 3, Material.CHISELED_STONE_BRICKS);
+        for (int level = 7; level <= 17; level++) {
+            fill(world, x - 2, y + level, z - 2, x + 2, y + level, z + 2,
+                level < 14 ? Material.QUARTZ_PILLAR : Material.SMOOTH_QUARTZ);
+        }
+        fill(world, x - 4, y + 18, z - 3, x + 4, y + 21, z + 3, Material.QUARTZ_BLOCK);
+        fill(world, x - 8, y + 12, z - 1, x + 8, y + 14, z + 1, Material.QUARTZ_PILLAR);
+        set(world, x - 1, y + 19, z - 3, Material.SEA_LANTERN);
+        set(world, x + 1, y + 19, z - 3, Material.SEA_LANTERN);
+        for (int side : new int[]{-6, 6}) {
+            pillar(world, x + side, y + 8, z, 5, Material.STONE_BRICKS);
+        }
+    }
+
+    private void buildSevenAltars(World world, int x, int y, int z) {
+        fill(world, x - 16, y, z - 16, x + 16, y, z + 16, Material.MOSSY_STONE_BRICKS);
+        int[][] positions = {
+            {0,-11},{9,-6},{9,6},{0,11},{-9,6},{-9,-6},{0,0}
+        };
+        Material[] stones = {
+            Material.QUARTZ_BLOCK, Material.CALCITE, Material.POLISHED_DIORITE,
+            Material.SMOOTH_QUARTZ, Material.STONE_BRICKS, Material.MOSSY_STONE_BRICKS,
+            Material.CHISELED_STONE_BRICKS
+        };
+        for (int index = 0; index < positions.length; index++) {
+            int ax = x + positions[index][0];
+            int az = z + positions[index][1];
+            fill(world, ax - 3, y, az - 3, ax + 3, y, az + 3, stones[index]);
+            for (int level = 1; level <= 3; level++) {
+                fill(world, ax - 2, y + level, az - 2, ax + 2, y + level, az + 2, stones[index]);
+            }
+            fill(world, ax - 1, y + 4, az - 1, ax + 1, y + 4, az + 1, Material.CHISELED_QUARTZ_BLOCK);
+            set(world, ax, y + 5, az, Material.SEA_LANTERN);
+            for (int side : new int[]{-2, 2}) {
+                set(world, ax + side, y + 1, az, Material.QUARTZ_STAIRS);
+                set(world, ax, y + 1, az + side, Material.QUARTZ_STAIRS);
+            }
+        }
+        for (int angle = 0; angle < 12; angle++) {
+            double radians = Math.PI * angle / 6.0;
+            int px = x + (int) Math.round(Math.cos(radians) * 15);
+            int pz = z + (int) Math.round(Math.sin(radians) * 15);
+            pillar(world, px, y + 1, pz, 3, Material.STONE_BRICK_WALL);
+        }
+    }
+
+    private void buildThreshold(World world, int x, int y, int z) {
+        fill(world, x - 18, y, z - 8, x + 18, y, z + 8, Material.POLISHED_BLACKSTONE_BRICKS);
+        for (int side : new int[]{-15, 15}) {
+            for (int level = 1; level <= 22; level++) {
+                fill(world, x + side - 2, y + level, z - 5,
+                    x + side + 2, y + level, z + 5, Material.DEEPSLATE_BRICKS);
+            }
+            for (int level = 1; level <= 18; level++) {
+                set(world, x + side, y + level, z - 6, Material.POLISHED_BLACKSTONE_BRICKS);
+                set(world, x + side, y + level, z + 6, Material.POLISHED_BLACKSTONE_BRICKS);
+            }
+        }
+        fill(world, x - 15, y + 22, z - 6, x + 15, y + 22, z + 6, Material.POLISHED_BLACKSTONE_BRICKS);
+        fill(world, x - 13, y + 1, z - 4, x + 13, y + 1, z + 4, Material.POLISHED_DEEPSLATE);
+        for (int side : new int[]{-9, -5, 5, 9}) {
+            pillar(world, x + side, y + 2, z, 12, Material.CHISELED_DEEPSLATE);
+        }
+        fill(world, x - 2, y + 2, z - 2, x + 2, y + 2, z + 2, Material.BLACKSTONE);
+        fill(world, x - 1, y + 3, z - 1, x + 1, y + 3, z + 1, Material.CRYING_OBSIDIAN);
+        fill(world, x - 1, y + 4, z - 1, x + 1, y + 12, z + 1, Material.AIR);
+        for (int side : new int[]{-13, 13}) {
+            for (int offset = -4; offset <= 4; offset += 2) {
+                set(world, x + side, y + 2, z + offset, Material.SOUL_LANTERN);
+            }
+        }
+    }
+
+    private void buildLastResidence(World world, int x, int y, int z) {
+        fill(world, x - 16, y, z - 16, x + 16, y, z + 16, Material.POLISHED_DIORITE);
+        for (int level = 1; level <= 7; level++) {
+            for (int offset = -16; offset <= 16; offset++) {
+                set(world, x + offset, y + level, z - 16, Material.QUARTZ_BRICKS);
+                set(world, x + offset, y + level, z + 16, Material.QUARTZ_BRICKS);
+                set(world, x - 16, y + level, z + offset, Material.QUARTZ_BRICKS);
+                set(world, x + 16, y + level, z + offset, Material.QUARTZ_BRICKS);
+            }
+        }
+        fill(world, x - 11, y, z - 11, x + 11, y, z + 11, Material.SMOOTH_QUARTZ);
+        for (int level = 1; level <= 11; level++) {
+            for (int offset = -11; offset <= 11; offset++) {
+                set(world, x + offset, y + level, z - 11, Material.QUARTZ_BRICKS);
+                set(world, x + offset, y + level, z + 11, Material.QUARTZ_BRICKS);
+                set(world, x - 11, y + level, z + offset, Material.QUARTZ_BRICKS);
+                set(world, x + 11, y + level, z + offset, Material.QUARTZ_BRICKS);
+            }
+        }
+        fill(world, x - 10, y + 1, z - 10, x + 10, y + 4, z + 10, Material.AIR);
+        fill(world, x - 10, y + 5, z - 10, x + 10, y + 5, z + 10, Material.QUARTZ_SLAB);
+        fill(world, x - 10, y + 6, z - 10, x + 10, y + 9, z + 10, Material.AIR);
+        fill(world, x - 5, y + 1, z - 5, x + 5, y + 1, z + 5, Material.SMOOTH_QUARTZ);
+        fill(world, x - 2, y + 1, z - 2, x + 2, y + 1, z + 2, Material.CHISELED_QUARTZ_BLOCK);
+        set(world, x, y + 2, z, Material.SEA_LANTERN);
+        for (int side : new int[]{-8, 8}) {
+            for (int offset = -8; offset <= 8; offset += 8) {
+                pillar(world, x + side, y + 1, z + offset, 7, Material.QUARTZ_PILLAR);
+                pillar(world, x + offset, y + 1, z + side, 7, Material.QUARTZ_PILLAR);
+            }
+        }
+        for (int side : new int[]{-16, 16}) {
+            buildTower(world, x + side, y, z + side, 3, 10);
+        }
+        fill(world, x - 2, y + 1, z + 16, x + 2, y + 3, z + 16, Material.AIR);
     }
 
     private void buildCathedral(World world, int x, int y, int z) {
