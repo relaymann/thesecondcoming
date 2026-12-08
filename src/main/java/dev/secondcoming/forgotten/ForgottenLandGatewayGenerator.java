@@ -102,7 +102,8 @@ public final class ForgottenLandGatewayGenerator implements Listener {
                     return false;
                 }
                 for (int dy = 0; dy < height; dy++) {
-                    if (!world.getBlockAt(x + dx, y + dy, z + dz).isEmpty()) {
+                    Material existing = world.getBlockAt(x + dx, y + dy, z + dz).getType();
+                    if (existing != Material.AIR && existing != Material.LIGHT) {
                         return false;
                     }
                 }
