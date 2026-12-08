@@ -90,6 +90,10 @@ forgotten-land:
       enabled: true
       region-size-chunks: 128
       region-chance: 0.08
+    underground:
+      enabled: true
+      region-size-chunks: 64
+      region-chance: 0.08
   gateways:
     entrance:
       enabled: true
