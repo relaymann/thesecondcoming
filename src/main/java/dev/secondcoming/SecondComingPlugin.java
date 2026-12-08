@@ -9,6 +9,7 @@ import dev.secondcoming.forgotten.ForgottenLandGatewayListener;
 import dev.secondcoming.forgotten.ForgottenLandLandmarkGenerator;
 import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.forgotten.ForgottenLandStructureGenerator;
+import dev.secondcoming.forgotten.ForgottenLandUndergroundGenerator;
 import dev.secondcoming.forgotten.TrueGodManifestation;
 import dev.secondcoming.influence.InfluenceEngine;
 import dev.secondcoming.manifestation.FalseGodManifestation;
@@ -60,6 +61,7 @@ public final class SecondComingPlugin extends JavaPlugin {
         entityRules.enforceLoadedChunks();
         getServer().getPluginManager().registerEvents(new ForgottenLandStructureGenerator(this, forgottenLand), this);
         getServer().getPluginManager().registerEvents(new ForgottenLandLandmarkGenerator(this, forgottenLand), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandUndergroundGenerator(this, forgottenLand), this);
         getServer().getPluginManager().registerEvents(new ForgottenLandGatewayGenerator(
             this, forgottenLand, forgottenLandDataStore
         ), this);
