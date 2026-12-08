@@ -36,7 +36,9 @@ public final class ForgottenLandGatewayGenerator implements Listener {
             generateExitGateway(event);
             return;
         }
-        if (world.getEnvironment() == World.Environment.NORMAL) {
+        if (world.getEnvironment() == World.Environment.NORMAL
+            && !plugin.getServer().getWorlds().isEmpty()
+            && world.equals(plugin.getServer().getWorlds().getFirst())) {
             generateEntranceGateway(event);
         }
     }
