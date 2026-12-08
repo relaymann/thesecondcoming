@@ -74,6 +74,7 @@ public final class ForgottenLandDataStore {
         snapshot.set("total-experience", player.getTotalExperience());
         snapshot.set("food", player.getFoodLevel());
         snapshot.set("saturation", player.getSaturation());
+        snapshot.set("cursor", player.getOpenInventory().getCursor());
 
         try (PreparedStatement statement = connection.prepareStatement("""
             INSERT INTO forgotten_deaths (player_uuid, payload, created_at)
@@ -125,6 +126,7 @@ public final class ForgottenLandDataStore {
             player.setTotalExperience(snapshot.getInt("total-experience"));
             player.setFoodLevel(snapshot.getInt("food", 20));
             player.setSaturation((float) snapshot.getDouble("saturation", 5.0));
+            player.getOpenInventory().setCursor(snapshot.getItemStack("cursor"));
 
             try (PreparedStatement delete = connection.prepareStatement(
                 "DELETE FROM forgotten_deaths WHERE player_uuid = ?")) {
