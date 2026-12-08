@@ -43,7 +43,8 @@ public final class ForgottenLandGatewayListener implements Listener {
         event.setCancelled(true);
         if ("entrance".equals(kind) && !dimension.isForgottenLand(player.getWorld())) {
             dimension.enter(player);
-        } else if ("exit".equals(kind) && dimension.isForgottenLand(player.getWorld())) {
+        } else if (("exit".equals(kind) || "entrance_return".equals(kind))
+            && dimension.isForgottenLand(player.getWorld())) {
             returnThroughEntrance(player);
         }
     }
