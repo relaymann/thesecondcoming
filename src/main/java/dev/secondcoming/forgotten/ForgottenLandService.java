@@ -4,6 +4,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.TileState;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
@@ -35,13 +39,52 @@ public final class ForgottenLandService {
         }
 
         world.setDifficulty(Difficulty.NORMAL);
-        world.setSpawnLocation(0, 64, 0);
+        world.setSpawnLocation(0, 65, 0);
+        createReturnGateway();
         world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
         world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, true);
         world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
         world.setStorm(false);
         world.setThundering(false);
         world.setKeepSpawnInMemory(true);
+    }
+
+    private void createReturnGateway() {
+        if (plugin.getConfig().getBoolean("forgotten-land.return-gateway-created", false)) {
+            return;
+        }
+        int x = 0;
+        int z = 0;
+        int floorY = world.getHighestBlockYAt(x, z);
+        if (world.getBlockAt(x, floorY, z).getType() != Material.GRASS_BLOCK) {
+            return;
+        }
+        Material[] stone = {
+            Material.STONE_BRICKS, Material.MOSSY_STONE_BRICKS,
+            Material.CRACKED_STONE_BRICKS, Material.MOSSY_COBBLESTONE
+        };
+        for (int offset = -2; offset <= 2; offset++) {
+            world.getBlockAt(x + offset, floorY, z - 2).setType(stone[Math.floorMod(offset + 2, stone.length)], false);
+            world.getBlockAt(x + offset, floorY, z + 2).setType(stone[Math.floorMod(offset + 3, stone.length)], false);
+        }
+        for (int height = 1; height <= 4; height++) {
+            world.getBlockAt(x - 2, floorY + height, z).setType(Material.MOSSY_STONE_BRICKS, false);
+            world.getBlockAt(x + 2, floorY + height, z).setType(Material.STONE_BRICKS, false);
+        }
+        for (int offset = -2; offset <= 2; offset++) {
+            world.getBlockAt(x + offset, floorY + 5, z).setType(Material.STONE_BRICKS, false);
+        }
+        world.getBlockAt(x, floorY + 1, z).setType(Material.BELL, false);
+        if (world.getBlockAt(x, floorY + 1, z).getState() instanceof TileState tile) {
+            tile.getPersistentDataContainer().set(
+                new NamespacedKey(plugin, "gateway_kind"),
+                PersistentDataType.STRING,
+                "entrance_return"
+            );
+            tile.update(true, false);
+        }
+        plugin.getConfig().set("forgotten-land.return-gateway-created", true);
+        plugin.saveConfig();
     }
 
     public World world() {
@@ -53,7 +96,7 @@ public final class ForgottenLandService {
     }
 
     public Location safeArrival() {
-        return new Location(world, 0.5, 64.0, 0.5);
+        return new Location(world, 0.5, 65.0, 0.5);
     }
 
     public void enter(org.bukkit.entity.Player player) {
