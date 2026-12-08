@@ -2,6 +2,7 @@ package dev.secondcoming.manifestation;
 
 import dev.secondcoming.SecondComingPlugin;
 import dev.secondcoming.influence.InfluenceStage;
+import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -81,7 +82,8 @@ public final class FalseGodManifestation {
     }
 
     private boolean isEligible(Player player) {
-        if (player.isDead() || player.isSleeping()
+        if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)
+            || player.isDead() || player.isSleeping()
             || player.getGameMode() != org.bukkit.GameMode.SURVIVAL
             || player.getWorld().getEnvironment() != World.Environment.NORMAL) {
             return false;
