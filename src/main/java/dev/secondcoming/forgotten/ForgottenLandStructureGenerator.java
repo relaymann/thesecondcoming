@@ -81,7 +81,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
     private void build(World world, int chunkX, int chunkZ, Random random, boolean landmark) {
         int x = (chunkX << 4) + 8;
         int z = (chunkZ << 4) + 8;
-        int surfaceY = world.getHighestBlockYAt(x, z);
+        int surfaceY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
         int y = surfaceY + 1;
         int radius = landmark ? 6 : 5;
         if (!isNaturalAndClear(world, x, y, z, radius, landmark ? 16 : 10)) {
