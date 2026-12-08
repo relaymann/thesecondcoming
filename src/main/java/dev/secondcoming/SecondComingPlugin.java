@@ -16,7 +16,13 @@ public final class SecondComingPlugin extends JavaPlugin {
         saveDefaultConfig();
 
         profileStore = new PlayerProfileStore(this);
-        profileStore.load();
+        try {
+            profileStore.load();
+        } catch (IllegalStateException exception) {
+            getLogger().severe(exception.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         influenceEngine = new InfluenceEngine(this, profileStore);
         influenceEngine.start();
@@ -40,6 +46,7 @@ public final class SecondComingPlugin extends JavaPlugin {
         }
         if (profileStore != null) {
             profileStore.save();
+            profileStore.close();
         }
     }
 }

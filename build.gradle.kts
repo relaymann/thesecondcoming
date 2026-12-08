@@ -1,5 +1,6 @@
 plugins {
     java
+    id("com.gradleup.shadow") version "9.2.2"
 }
 
 group = "dev.secondcoming"
@@ -10,11 +11,17 @@ repositories {
         name = "papermc"
         url = uri("https://repo.papermc.io/repository/maven-public/")
     }
+    maven {
+        name = "codemc"
+        url = uri("https://repo.codemc.io/repository/maven-releases/")
+    }
     mavenCentral()
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")
+    implementation("org.xerial:sqlite-jdbc:3.54.1.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
 }
@@ -41,16 +48,18 @@ tasks {
     }
 
     jar {
+        enabled = false
+    }
+
+    shadowJar {
         archiveBaseName.set("SecondComing")
-        manifest {
-            attributes(
-                "Implementation-Title" to "SecondComing",
-                "Implementation-Version" to project.version
-            )
-        }
+        archiveVersion.set(project.version.toString())
+        archiveClassifier.set("")
+        mergeServiceFiles()
+        relocate("org.sqlite", "dev.secondcoming.internal.sqlite")
     }
 
     build {
-        dependsOn(jar)
+        dependsOn(shadowJar)
     }
 }
