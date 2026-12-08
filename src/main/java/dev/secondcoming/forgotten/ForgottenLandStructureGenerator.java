@@ -69,7 +69,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
         switch (type) {
             case 0 -> buildHouse(world, x, y, z, random, landmark);
             case 1 -> buildWatchtower(world, x, y, z, random, landmark);
-            case 2 -> buildChapel(world, x, y, z, random, landmark);
+            case 2 -> buildChapel(world, x, y, z, random);
             case 3 -> buildFarm(world, x, y, z, random);
             case 4 -> buildCourtyard(world, x, y, z, random);
             default -> buildWellAndRuins(world, x, y, z, random);
