@@ -144,6 +144,11 @@ public final class FalseGodManifestation {
             }
         });
 
+        if (!viewer.hasLineOfSight(stand)) {
+            stand.remove();
+            return;
+        }
+
         for (Player other : world.getPlayers()) {
             if (!other.equals(viewer)) {
                 other.hideEntity(plugin, stand);
