@@ -52,7 +52,9 @@ public final class SecondComingPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ForgottenLandDeathProtection(
             this, forgottenLandDataStore, ForgottenLandService.WORLD_NAME
         ), this);
-        getServer().getPluginManager().registerEvents(new ForgottenLandEntityRules(this, forgottenLand), this);
+        ForgottenLandEntityRules entityRules = new ForgottenLandEntityRules(this, forgottenLand);
+        getServer().getPluginManager().registerEvents(entityRules, this);
+        entityRules.enforceLoadedChunks();
         getServer().getPluginManager().registerEvents(new ForgottenLandStructureGenerator(this, forgottenLand), this);
         getServer().getPluginManager().registerEvents(new ForgottenLandGatewayGenerator(
             this, forgottenLand, forgottenLandDataStore
