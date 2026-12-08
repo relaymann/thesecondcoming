@@ -437,6 +437,12 @@ public final class ForgottenLandStructureGenerator implements Listener {
         world.getBlockAt(x + 5, y, z + 4).setType(Material.STONE_BRICK_WALL, false);
     }
 
+    private void pillar(World world, int x, int y, int z, int height, Material material) {
+        for (int level = 0; level < height; level++) {
+            world.getBlockAt(x, y + level, z).setType(material, false);
+        }
+    }
+
     private void fill(World world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Material material) {
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
