@@ -65,14 +65,19 @@ public final class ForgottenLandStructureGenerator implements Listener {
             return;
         }
 
-        int type = landmark ? random.nextInt(3) : random.nextInt(6);
+        int type = landmark ? random.nextInt(3) : random.nextInt(11);
         switch (type) {
             case 0 -> buildHouse(world, x, y, z, random, landmark);
             case 1 -> buildWatchtower(world, x, y, z, random, landmark);
             case 2 -> buildChapel(world, x, y, z, random);
             case 3 -> buildFarm(world, x, y, z, random);
             case 4 -> buildCourtyard(world, x, y, z, random);
-            default -> buildWellAndRuins(world, x, y, z, random);
+            case 5 -> buildGraveyard(world, x, y, z, random);
+            case 6 -> buildMarket(world, x, y, z, random);
+            case 7 -> buildInn(world, x, y, z, random);
+            case 8 -> buildSanctuary(world, x, y, z, random);
+            case 9 -> buildMineEntrance(world, x, y, z, random);
+            default -> buildMonument(world, x, y, z, random);
         }
     }
 
@@ -240,6 +245,156 @@ public final class ForgottenLandStructureGenerator implements Listener {
         fill(world, x - 1, y - 1, z - 1, x + 1, y - 1, z + 1, Material.MOSS_BLOCK);
         world.getBlockAt(x, y, z).setType(Material.CHISELED_STONE_BRICKS, false);
         world.getBlockAt(x, y + 1, z).setType(Material.LANTERN, false);
+    }
+
+    private void buildGraveyard(World world, int x, int y, int z, Random random) {
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                if (Math.abs(dx) == 5 || Math.abs(dz) == 5) {
+                    world.getBlockAt(x + dx, y - 1, z + dz).setType(Material.MOSSY_COBBLESTONE, false);
+                    if (random.nextDouble() > 0.25) {
+                        world.getBlockAt(x + dx, y, z + dz).setType(Material.COBBLESTONE_WALL, false);
+                    }
+                }
+            }
+        }
+        for (int row = -3; row <= 3; row += 3) {
+            for (int col = -3; col <= 3; col += 3) {
+                int height = 1 + random.nextInt(3);
+                for (int level = 0; level < height; level++) {
+                    world.getBlockAt(x + col, y + level, z + row)
+                        .setType(random.nextBoolean() ? Material.MOSSY_STONE_BRICKS : Material.COBBLESTONE, false);
+                }
+                world.getBlockAt(x + col, y + height, z + row).setType(Material.STONE_BRICK_SLAB, false);
+            }
+        }
+        fill(world, x - 2, y - 1, z - 5, x + 2, y - 1, z - 4, Material.STONE_BRICKS);
+        world.getBlockAt(x, y, z - 4).setType(Material.STONE_BRICK_STAIRS, false);
+        world.getBlockAt(x, y + 1, z - 4).setType(Material.AIR, false);
+        world.getBlockAt(x, y, z).setType(Material.MOSSY_COBBLESTONE, false);
+    }
+
+    private void buildMarket(World world, int x, int y, int z, Random random) {
+        fill(world, x - 6, y - 1, z - 6, x + 6, y - 1, z + 6, Material.COBBLESTONE);
+        for (int side : new int[]{-4, 4}) {
+            for (int offset : new int[]{-4, 0, 4}) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (Math.abs(dx) == 1 || Math.abs(dz) == 1) {
+                            world.getBlockAt(x + side + dx, y, z + offset + dz).setType(Material.OAK_FENCE, false);
+                        }
+                    }
+                }
+                world.getBlockAt(x + side, y + 2, z + offset).setType(
+                    random.nextBoolean() ? Material.WHITE_WOOL : Material.YELLOW_WOOL, false);
+                world.getBlockAt(x + side, y, z + offset).setType(Material.BARREL, false);
+            }
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                world.getBlockAt(x + dx, y - 1, z + dz).setType(Material.STONE_BRICKS, false);
+            }
+        }
+        world.getBlockAt(x, y, z).setType(Material.WATER, false);
+        world.getBlockAt(x, y + 1, z).setType(Material.LANTERN, false);
+    }
+
+    private void buildInn(World world, int x, int y, int z, Random random) {
+        int half = 4;
+        fill(world, x - half, y - 1, z - half, x + half, y - 1, z + half, Material.SPRUCE_PLANKS);
+        for (int level = 0; level <= 5; level++) {
+            for (int dx = -half; dx <= half; dx++) {
+                for (int dz = -half; dz <= half; dz++) {
+                    if (Math.abs(dx) == half || Math.abs(dz) == half) {
+                        if (level == 0 && dx == 0 && dz == half) {
+                            continue;
+                        }
+                        if (level == 2 && Math.abs(dx) == half && dz == 0) {
+                            world.getBlockAt(x + dx, y + level, z + dz).setType(Material.GLASS_PANE, false);
+                        } else {
+                            world.getBlockAt(x + dx, y + level, z + dz).setType(
+                                level == 5 ? Material.DARK_OAK_PLANKS : Material.STRIPPED_SPRUCE_LOG, false);
+                        }
+                    }
+                }
+            }
+        }
+        fill(world, x - 3, y + 2, z - 3, x + 3, y + 2, z + 3, Material.AIR);
+        fill(world, x - 3, y + 3, z - 3, x + 3, y + 3, z + 3, Material.SPRUCE_PLANKS);
+        fill(world, x - 3, y + 4, z - 3, x + 3, y + 4, z + 3, Material.AIR);
+        world.getBlockAt(x, y, z + half).setType(Material.AIR, false);
+        world.getBlockAt(x, y + 1, z + half).setType(Material.OAK_DOOR, false);
+        world.getBlockAt(x - 2, y, z - 2).setType(Material.BARREL, false);
+        world.getBlockAt(x + 2, y, z - 2).setType(Material.CRAFTING_TABLE, false);
+        world.getBlockAt(x - 2, y + 3, z + 1).setType(Material.WHITE_BED, false);
+        world.getBlockAt(x + 2, y + 3, z + 1).setType(Material.WHITE_BED, false);
+        world.getBlockAt(x, y + 3, z - 1).setType(Material.LANTERN, false);
+    }
+
+    private void buildSanctuary(World world, int x, int y, int z, Random random) {
+        fill(world, x - 5, y - 1, z - 5, x + 5, y - 1, z + 5, Material.POLISHED_DIORITE);
+        for (int angle = 0; angle < 8; angle++) {
+            double radians = Math.PI * angle / 4.0;
+            int px = x + (int) Math.round(Math.cos(radians) * 5);
+            int pz = z + (int) Math.round(Math.sin(radians) * 5);
+            for (int level = 0; level < 5; level++) {
+                world.getBlockAt(px, y + level, pz).setType(Material.QUARTZ_PILLAR, false);
+            }
+            world.getBlockAt(px, y + 5, pz).setType(Material.QUARTZ_SLAB, false);
+        }
+        fill(world, x - 2, y - 1, z - 2, x + 2, y - 1, z + 2, Material.SMOOTH_QUARTZ);
+        world.getBlockAt(x, y, z).setType(Material.CHISELED_QUARTZ_BLOCK, false);
+        world.getBlockAt(x, y + 1, z).setType(Material.SEA_LANTERN, false);
+        for (int side : new int[]{-2, 2}) {
+            world.getBlockAt(x + side, y, z).setType(Material.QUARTZ_STAIRS, false);
+            world.getBlockAt(x, y, z + side).setType(Material.QUARTZ_STAIRS, false);
+        }
+    }
+
+    private void buildMineEntrance(World world, int x, int y, int z, Random random) {
+        fill(world, x - 4, y - 1, z - 4, x + 4, y - 1, z + 4, Material.COARSE_DIRT);
+        for (int side : new int[]{-2, 2}) {
+            for (int level = 0; level < 5; level++) {
+                world.getBlockAt(x + side, y + level, z - 3).setType(Material.STRIPPED_OAK_LOG, false);
+                world.getBlockAt(x + side, y + level, z + 3).setType(Material.STRIPPED_OAK_LOG, false);
+            }
+        }
+        for (int offset = -2; offset <= 2; offset++) {
+            world.getBlockAt(x + offset, y + 4, z - 3).setType(Material.OAK_PLANKS, false);
+            world.getBlockAt(x + offset, y + 4, z + 3).setType(Material.OAK_PLANKS, false);
+        }
+        for (int dz = -2; dz <= 2; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                world.getBlockAt(x + dx, y, z + dz).setType(Material.AIR, false);
+                world.getBlockAt(x + dx, y - 1, z + dz).setType(Material.COBBLESTONE, false);
+            }
+        }
+        world.getBlockAt(x, y, z - 2).setType(Material.RAIL, false);
+        world.getBlockAt(x, y, z - 1).setType(Material.RAIL, false);
+        world.getBlockAt(x, y, z).setType(Material.RAIL, false);
+        world.getBlockAt(x - 3, y, z + 2).setType(Material.CHEST, false);
+    }
+
+    private void buildMonument(World world, int x, int y, int z, Random random) {
+        fill(world, x - 4, y - 1, z - 4, x + 4, y - 1, z + 4, Material.MOSSY_STONE_BRICKS);
+        for (int level = 0; level < 9; level++) {
+            int radius = Math.max(1, 4 - level / 2);
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.abs(dx) == radius || Math.abs(dz) == radius) {
+                        world.getBlockAt(x + dx, y + level, z + dz).setType(
+                            random.nextBoolean() ? Material.STONE_BRICKS : Material.CRACKED_STONE_BRICKS, false);
+                    }
+                }
+            }
+        }
+        fill(world, x - 2, y + 9, z - 2, x + 2, y + 9, z + 2, Material.CHISELED_STONE_BRICKS);
+        pillar(world, x, y + 10, z, 5, Material.QUARTZ_PILLAR);
+        world.getBlockAt(x, y + 15, z).setType(Material.SEA_LANTERN, false);
+        for (int side : new int[]{-3, 3}) {
+            world.getBlockAt(x + side, y, z).setType(Material.STONE_BRICK_STAIRS, false);
+            world.getBlockAt(x, y, z + side).setType(Material.STONE_BRICK_STAIRS, false);
+        }
     }
 
     private void buildWellAndRuins(World world, int x, int y, int z, Random random) {
