@@ -26,14 +26,16 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class TrueGodManifestation implements Listener {
     private final JavaPlugin plugin;
     private final ForgottenLandService dimension;
+    private final ForgottenLandDataStore store;
     private final Renderer renderer;
     private final Map<UUID, Sight> active = new HashMap<>();
     private final Map<UUID, Long> lastSightings = new HashMap<>();
     private BukkitTask attemptTask;
 
-    public TrueGodManifestation(JavaPlugin plugin, ForgottenLandService dimension) {
+    public TrueGodManifestation(JavaPlugin plugin, ForgottenLandService dimension, ForgottenLandDataStore store) {
         this.plugin = plugin;
         this.dimension = dimension;
+        this.store = store;
         this.renderer = createRenderer();
     }
 
@@ -86,7 +88,8 @@ public final class TrueGodManifestation implements Listener {
                 || active.containsKey(player.getUniqueId())) {
                 continue;
             }
-            if (now - lastSightings.getOrDefault(player.getUniqueId(), 0L) < cooldown) {
+            if (now - Math.max(lastSightings.getOrDefault(player.getUniqueId(), 0L),
+                store.getLastTrueGodSighting(player.getUniqueId())) < cooldown) {
                 continue;
             }
             if (ThreadLocalRandom.current().nextDouble() < chance) {
@@ -136,7 +139,9 @@ public final class TrueGodManifestation implements Listener {
             return;
         }
 
-        lastSightings.put(viewer.getUniqueId(), System.currentTimeMillis());
+        long sightingTime = System.currentTimeMillis();
+        lastSightings.put(viewer.getUniqueId(), sightingTime);
+        store.saveTrueGodSighting(viewer.getUniqueId(), sightingTime);
         long duration = Math.max(20L,
             plugin.getConfig().getLong("forgotten-land.true-god.duration-ticks", 50L));
         BukkitTask task = plugin.getServer().getScheduler().runTaskTimer(plugin, new Runnable() {
