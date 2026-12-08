@@ -1,0 +1,212 @@
+package dev.secondcoming.manifestation;
+
+import dev.secondcoming.SecondComingPlugin;
+import dev.secondcoming.influence.InfluenceStage;
+import dev.secondcoming.storage.PlayerProfileStore;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+public final class FalseGodManifestation {
+    private final SecondComingPlugin plugin;
+    private final PlayerProfileStore profiles;
+    private final Map<UUID, Long> lastAppearances = new HashMap<>();
+    private final Map<UUID, ArmorStand> apparitions = new HashMap<>();
+    private final Map<UUID, BukkitTask> particleTasks = new HashMap<>();
+    private BukkitTask attemptTask;
+
+    public FalseGodManifestation(SecondComingPlugin plugin, PlayerProfileStore profiles) {
+        this.plugin = plugin;
+        this.profiles = profiles;
+    }
+
+    public void start() {
+        if (!plugin.getConfig().getBoolean("manifestations.false-god.enabled", true)) {
+            return;
+        }
+        long interval = Math.max(20L, plugin.getConfig().getLong("manifestations.false-god.check-interval-seconds", 60L));
+        long ticks = interval * 20L;
+        attemptTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::checkPlayers, ticks, ticks);
+    }
+
+    public void stop() {
+        if (attemptTask != null) {
+            attemptTask.cancel();
+            attemptTask = null;
+        }
+        for (BukkitTask task : particleTasks.values()) {
+            task.cancel();
+        }
+        particleTasks.clear();
+        for (ArmorStand stand : apparitions.values()) {
+            if (stand.isValid()) {
+                stand.remove();
+            }
+        }
+        apparitions.clear();
+        lastAppearances.clear();
+    }
+
+    private void checkPlayers() {
+        long now = System.currentTimeMillis();
+        long cooldown = Math.max(60L,
+            plugin.getConfig().getLong("manifestations.false-god.cooldown-minutes", 360L)) * 60_000L;
+        double chance = clamp(plugin.getConfig().getDouble(
+            "manifestations.false-god.chance-per-check", 0.0015));
+
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (!isEligible(player) || apparitions.containsKey(player.getUniqueId())) {
+                continue;
+            }
+            if (now - lastAppearances.getOrDefault(player.getUniqueId(), 0L) < cooldown) {
+                continue;
+            }
+            if (ThreadLocalRandom.current().nextDouble() < chance) {
+                show(player);
+            }
+        }
+    }
+
+    private boolean isEligible(Player player) {
+        if (player.isDead() || player.isSleeping()
+            || player.getGameMode() != org.bukkit.GameMode.SURVIVAL
+            || player.getWorld().getEnvironment() != World.Environment.NORMAL) {
+            return false;
+        }
+
+        InfluenceStage stage = profiles.get(player.getUniqueId()).getStage();
+        if (stage.ordinal() < InfluenceStage.INFLUENCE.ordinal()
+            || stage == InfluenceStage.FALLEN_ANGEL) {
+            return false;
+        }
+
+        long time = player.getWorld().getTime();
+        return time >= 13000L && time <= 23000L;
+    }
+
+    private void show(Player viewer) {
+        World world = viewer.getWorld();
+        Location origin = viewer.getLocation();
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        double yaw = Math.toRadians(origin.getYaw() + random.nextDouble(-18.0, 18.0));
+        double distance = random.nextDouble(
+            plugin.getConfig().getDouble("manifestations.false-god.minimum-distance", 48.0),
+            plugin.getConfig().getDouble("manifestations.false-god.maximum-distance", 64.0));
+
+        int x = (int) Math.floor(origin.getX() - Math.sin(yaw) * distance);
+        int z = (int) Math.floor(origin.getZ() + Math.cos(yaw) * distance);
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+            return;
+        }
+
+        int groundY = world.getHighestBlockYAt(x, z);
+        if (groundY <= world.getMinHeight() || groundY + 3 >= world.getMaxHeight()) {
+            return;
+        }
+
+        Location location = new Location(world, x + 0.5, groundY + 1.0, z + 0.5);
+        if (!location.getBlock().isPassable()
+            || !location.clone().add(0.0, 1.0, 0.0).getBlock().isPassable()
+            || !location.clone().add(0.0, 2.0, 0.0).getBlock().isPassable()) {
+            return;
+        }
+
+        location.setDirection(origin.toVector().subtract(location.toVector()));
+        ArmorStand stand = world.spawn(location, ArmorStand.class, entity -> {
+            entity.setVisible(true);
+            entity.setInvulnerable(true);
+            entity.setSilent(true);
+            entity.setGravity(false);
+            entity.setPersistent(false);
+            entity.setBasePlate(false);
+            entity.setArms(true);
+            entity.setMarker(true);
+            entity.setCollidable(false);
+            EntityEquipment equipment = entity.getEquipment();
+            if (equipment != null) {
+                equipment.setHelmet(new ItemStack(Material.WHITE_CONCRETE));
+                equipment.setChestplate(whiteArmor(Material.LEATHER_CHESTPLATE));
+                equipment.setLeggings(whiteArmor(Material.LEATHER_LEGGINGS));
+                equipment.setBoots(whiteArmor(Material.LEATHER_BOOTS));
+            }
+        });
+
+        for (Player other : world.getPlayers()) {
+            if (!other.equals(viewer)) {
+                other.hideEntity(plugin, stand);
+            }
+        }
+
+        UUID id = viewer.getUniqueId();
+        apparitions.put(id, stand);
+        lastAppearances.put(id, System.currentTimeMillis());
+
+        int lifetime = (int) Math.max(20L,
+            plugin.getConfig().getLong("manifestations.false-god.duration-ticks", 60L));
+        BukkitTask particleTask = plugin.getServer().getScheduler().runTaskTimer(plugin, new Runnable() {
+            private int elapsed;
+
+            @Override
+            public void run() {
+                if (!viewer.isOnline() || !stand.isValid()
+                    || viewer.getWorld() != world
+                    || viewer.getLocation().distanceSquared(location) < 900.0
+                    || elapsed >= lifetime) {
+                    remove(id);
+                    return;
+                }
+
+                Location head = stand.getLocation().add(0.0, 1.72, 0.0);
+                double facing = Math.toRadians(stand.getLocation().getYaw());
+                double forwardX = -Math.sin(facing) * 0.19;
+                double forwardZ = Math.cos(facing) * 0.19;
+                Particle.DustOptions eyes = new Particle.DustOptions(
+                    Color.fromRGB(76, 0, 8), 0.7f);
+                viewer.spawnParticle(Particle.DUST,
+                    head.clone().add(forwardX - 0.105, 0.0, forwardZ), 1, 0.0, 0.0, 0.0, 0.0, eyes);
+                viewer.spawnParticle(Particle.DUST,
+                    head.clone().add(forwardX + 0.105, 0.0, forwardZ), 1, 0.0, 0.0, 0.0, 0.0, eyes);
+                elapsed += 2;
+            }
+        }, 0L, 2L);
+        particleTasks.put(id, particleTask);
+    }
+
+    private ItemStack whiteArmor(Material material) {
+        ItemStack item = new ItemStack(material);
+        LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
+        if (meta != null) {
+            meta.setColor(Color.WHITE);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private void remove(UUID id) {
+        BukkitTask task = particleTasks.remove(id);
+        if (task != null) {
+            task.cancel();
+        }
+        ArmorStand stand = apparitions.remove(id);
+        if (stand != null && stand.isValid()) {
+            stand.remove();
+        }
+    }
+
+    private double clamp(double value) {
+        return Math.max(0.0, Math.min(1.0, value));
+    }
+}
