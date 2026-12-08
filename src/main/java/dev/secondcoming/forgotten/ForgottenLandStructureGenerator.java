@@ -26,13 +26,15 @@ public final class ForgottenLandStructureGenerator implements Listener {
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        if (!event.isNewChunk() || !dimension.isForgottenLand(event.getWorld())) {
+        if (!event.isNewChunk() || !dimension.isForgottenLand(event.getWorld())
+            || !plugin.getConfig().getBoolean("forgotten-land.structures.enabled", true)) {
             return;
         }
         World world = event.getWorld();
         int chunkX = event.getChunk().getX();
         int chunkZ = event.getChunk().getZ();
-        if (nearLandmarkCandidate(world.getSeed(), chunkX, chunkZ)) {
+        if (plugin.getConfig().getBoolean("forgotten-land.structures.landmarks.enabled", true)
+            && nearLandmarkCandidate(world.getSeed(), chunkX, chunkZ)) {
             return;
         }
 
