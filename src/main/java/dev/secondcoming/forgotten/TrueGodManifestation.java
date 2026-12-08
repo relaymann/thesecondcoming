@@ -157,6 +157,9 @@ public final class TrueGodManifestation implements Listener {
                     remove(viewer);
                     return;
                 }
+                Vector lookDirection = viewer.getLocation().toVector().subtract(location.toVector());
+                float headYaw = (float) Math.toDegrees(Math.atan2(-lookDirection.getX(), lookDirection.getZ()));
+                renderer.lookAt(viewer, entityId, headYaw);
                 elapsed += 5L;
             }
         }, 5L, 5L);
@@ -205,6 +208,7 @@ public final class TrueGodManifestation implements Listener {
     public interface Renderer {
         int spawn(Player viewer, Location location, float yaw);
         void destroy(Player viewer, int entityId);
+        void lookAt(Player viewer, int entityId, float yaw);
     }
 
     private record Sight(int entityId, Location location, BukkitTask task) {
@@ -246,6 +250,14 @@ public final class TrueGodManifestation implements Listener {
             }
             stands.put(stand.getEntityId(), stand);
             return stand.getEntityId();
+        }
+
+        @Override
+        public void lookAt(Player viewer, int entityId, float yaw) {
+            ArmorStand stand = stands.get(entityId);
+            if (stand != null && stand.isValid()) {
+                stand.setRotation(yaw, 0.0f);
+            }
         }
 
         @Override
