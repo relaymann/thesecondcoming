@@ -7,6 +7,7 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityHeadLook;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnLivingEntity;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.bukkit.Color;
@@ -54,6 +55,12 @@ public final class PacketEventsTrueGodRenderer implements TrueGodManifestation.R
             ))
         );
         return entityId;
+    }
+
+    @Override
+    public void lookAt(Player viewer, int entityId, float yaw) {
+        PacketEvents.getAPI().getPlayerManager().sendPacket(viewer,
+            new WrapperPlayServerEntityHeadLook(entityId, yaw));
     }
 
     @Override
