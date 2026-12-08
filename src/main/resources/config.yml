@@ -58,3 +58,13 @@ discoveries:
       - windswept_hills
       - windswept_forest
       - savanna
+
+manifestations:
+  false-god:
+    enabled: true
+    check-interval-seconds: 60
+    chance-per-check: 0.0015
+    cooldown-minutes: 360
+    minimum-distance: 48
+    maximum-distance: 64
+    duration-ticks: 60
