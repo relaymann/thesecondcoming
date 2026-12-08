@@ -1,6 +1,7 @@
 package dev.secondcoming.forgotten;
 
 import org.bukkit.Color;
+import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -113,7 +114,7 @@ public final class TrueGodManifestation implements Listener {
             return;
         }
 
-        int groundY = world.getHighestBlockYAt(x, z);
+        int groundY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
         if (groundY <= world.getMinHeight() || groundY + 3 >= world.getMaxHeight()) {
             return;
         }
