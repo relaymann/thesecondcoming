@@ -37,27 +37,24 @@ public final class ForgottenLandStructureGenerator implements Listener {
         }
 
         Candidate small = candidate(world.getSeed(), chunkX, chunkZ,
-            Math.max(8, plugin.getConfig().getInt("forgotten-land.structures.small.region-size-chunks", 32)),
-            plugin.getConfig().getDouble("forgotten-land.structures.small.region-chance", 0.68), 0x4F1BBCDC);
+            Math.max(8, plugin.getConfig().getInt("forgotten-land.structures.small.region-size-chunks", 48)),
+            plugin.getConfig().getDouble("forgotten-land.structures.small.region-chance", 0.18), 0x4F1BBCDC);
         if (small.matches()) {
             build(world, chunkX, chunkZ, small.random(), false);
             return;
         }
 
-        Candidate landmark = candidate(world.getSeed(), chunkX, chunkZ, 96, 0.52, 0x2C9277B5);
-        if (landmark.matches()) {
-            build(world, chunkX, chunkZ, landmark.random(), true);
-        }
     }
 
     private boolean nearLandmarkCandidate(long seed, int chunkX, int chunkZ) {
-        int regionX = Math.floorDiv(chunkX, 96);
-        int regionZ = Math.floorDiv(chunkZ, 96);
+        int regionSize = Math.max(32, plugin.getConfig().getInt("forgotten-land.structures.landmarks.region-size-chunks", 128));
+        int regionX = Math.floorDiv(chunkX, regionSize);
+        int regionZ = Math.floorDiv(chunkZ, regionSize);
         for (int rx = regionX - 1; rx <= regionX + 1; rx++) {
             for (int rz = regionZ - 1; rz <= regionZ + 1; rz++) {
                 Random region = new Random(mix(seed, rx, rz, 0x2C9277B5L));
-                int anchorX = rx * 96 + region.nextInt(96);
-                int anchorZ = rz * 96 + region.nextInt(96);
+                int anchorX = rx * regionSize + region.nextInt(regionSize);
+                int anchorZ = rz * regionSize + region.nextInt(regionSize);
                 if (region.nextDouble() < plugin.getConfig().getDouble("forgotten-land.structures.landmarks.region-chance", 0.52)
                     && Math.abs(chunkX - anchorX) <= 1
                     && Math.abs(chunkZ - anchorZ) <= 1) {
