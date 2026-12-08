@@ -1,5 +1,7 @@
 package dev.secondcoming.influence;
 
+import dev.secondcoming.forgotten.ForgottenLandService;
+
 import dev.secondcoming.SecondComingPlugin;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.GameMode;
