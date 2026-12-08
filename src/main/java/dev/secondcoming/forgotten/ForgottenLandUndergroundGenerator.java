@@ -22,6 +22,7 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
     public void onChunkLoad(ChunkLoadEvent event) {
         if (!event.isNewChunk()
             || !dimension.isForgottenLand(event.getWorld())
+            || !plugin.getConfig().getBoolean("forgotten-land.structures.enabled", true)
             || !plugin.getConfig().getBoolean("forgotten-land.structures.underground.enabled", true)) {
             return;
         }
