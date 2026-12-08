@@ -2,13 +2,10 @@ package dev.secondcoming.forgotten;
 
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Bell;
 import org.bukkit.block.Block;
-import org.bukkit.block.TileState;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Random;
@@ -88,16 +85,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
             case 6 -> buildThreshold(world, centerX, groundY, centerZ);
             default -> buildLastResidence(world, centerX, groundY, centerZ);
         }
-        Block marker = world.getBlockAt(centerX, groundY + 1, centerZ);
-        marker.setType(Material.BELL, false);
-        if (marker.getState() instanceof TileState tile) {
-            tile.getPersistentDataContainer().set(
-                new org.bukkit.NamespacedKey(plugin, "landmark"),
-                PersistentDataType.BYTE,
-                (byte) 1
-            );
-            tile.update(true, false);
-        }
+
     }
 
     private boolean isClear(World world, int x, int y, int z) {
