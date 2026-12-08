@@ -6,7 +6,7 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.MobSpawnEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -26,19 +26,19 @@ public final class ForgottenLandEntityRules implements Listener {
 
     public void enforceLoadedChunks() {
         for (Chunk chunk : dimension.world().getLoadedChunks()) {
-            removeUnapprovedCreatures(chunk);
+            removeUnapprovedMobs(chunk);
         }
     }
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
         if (dimension.isForgottenLand(event.getWorld())) {
-            removeUnapprovedCreatures(event.getChunk());
+            removeUnapprovedMobs(event.getChunk());
         }
     }
 
     @EventHandler
-    public void onCreatureSpawn(CreatureSpawnEvent event) {
+    public void onMobSpawn(MobSpawnEvent event) {
         if (!dimension.isForgottenLand(event.getLocation().getWorld())) {
             return;
         }
@@ -49,7 +49,7 @@ public final class ForgottenLandEntityRules implements Listener {
 
     @EventHandler
     public void onEntityPortal(EntityPortalEvent event) {
-        if (event.getEntity() instanceof Creature && !isHoly(event.getEntity())
+        if (event.getEntity() instanceof Mob && !isHoly(event.getEntity())
             && (dimension.isForgottenLand(event.getFrom().getWorld())
             || (event.getTo() != null && dimension.isForgottenLand(event.getTo().getWorld())))) {
             event.setCancelled(true);
@@ -58,7 +58,7 @@ public final class ForgottenLandEntityRules implements Listener {
 
     @EventHandler
     public void onEntityTeleport(EntityTeleportEvent event) {
-        if (event.getEntity() instanceof Creature && !isHoly(event.getEntity())
+        if (event.getEntity() instanceof Mob && !isHoly(event.getEntity())
             && (dimension.isForgottenLand(event.getFrom().getWorld())
             || (event.getTo() != null && dimension.isForgottenLand(event.getTo().getWorld())))) {
             event.setCancelled(true);
@@ -73,7 +73,7 @@ public final class ForgottenLandEntityRules implements Listener {
         return entity.getPersistentDataContainer().has(holyEntityKey, PersistentDataType.BYTE);
     }
 
-    private void removeUnapprovedCreatures(Chunk chunk) {
+    private void removeUnapprovedMobs(Chunk chunk) {
         for (Entity entity : chunk.getEntities()) {
             if (entity instanceof Mob && !isHoly(entity)) {
                 entity.remove();
