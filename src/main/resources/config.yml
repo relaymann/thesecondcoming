@@ -94,7 +94,7 @@ forgotten-land:
     entrance:
       enabled: true
       minimum-distance-from-spawn: 5000
-      chunks-per-gateway: 100000
+      chunks-per-gateway: 500000
     exits:
       enabled: true
       chunks-per-gateway: 18000
