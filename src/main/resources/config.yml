@@ -18,24 +18,24 @@ transformation:
 anomalies:
   enabled: true
   minimum-stage: INFLUENCE
-  cooldown-minutes: 30
-  chance-per-evaluation: 0.016
-  sound-volume: 0.28
+  cooldown-minutes: 120
+  chance-per-evaluation: 0.004
+  sound-volume: 0.12
   sound-pitch: 0.72
 
 fallen-angels:
   memory-echoes:
     enabled: true
-    cooldown-minutes: 90
-    chance-per-evaluation: 0.003
+    cooldown-minutes: 180
+    chance-per-evaluation: 0.0008
     volume: 0.18
     pitch: 0.82
   host-seeking:
     enabled: true
     radius: 5.0
     cooldown-minutes: 30
-    chance-per-evaluation: 0.004
-    exposure-minutes: 1.0
+    chance-per-evaluation: 0.001
+    exposure-minutes: 0.5
 
 storage:
   save-interval-minutes: 5
@@ -43,9 +43,9 @@ storage:
 discoveries:
   structures:
     enabled: true
-    chunks-per-structure: 2200
-    minimum-distance-from-spawn: 384
-    artifact-chance: 0.62
+    chunks-per-structure: 9000
+    minimum-distance-from-spawn: 640
+    artifact-chance: 0.0
     allowed-biomes:
       - plains
       - forest
@@ -62,12 +62,12 @@ discoveries:
 manifestations:
   false-god:
     enabled: true
-    check-interval-seconds: 60
-    chance-per-check: 0.0015
-    cooldown-minutes: 360
-    minimum-distance: 48
-    maximum-distance: 64
-    duration-ticks: 60
+    check-interval-seconds: 120
+    chance-per-check: 0.0002
+    cooldown-minutes: 720
+    minimum-distance: 72
+    maximum-distance: 96
+    duration-ticks: 40
 
 forgotten-land:
   enabled: true
