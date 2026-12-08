@@ -45,7 +45,7 @@ public final class ForgottenLandChunkGenerator extends ChunkGenerator {
     public void generateNoise(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData data) {
         int min = data.getMinHeight();
         int max = data.getMaxHeight();
-        int bedrockY = Math.max(min, 0);
+        int bedrockY = min;
         if (bedrockY < max) {
             data.setRegion(0, bedrockY, 0, 16, bedrockY + 1, 16, Material.BEDROCK);
         }
