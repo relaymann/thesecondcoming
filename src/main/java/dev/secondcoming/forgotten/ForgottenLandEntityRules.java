@@ -2,7 +2,7 @@ package dev.secondcoming.forgotten;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.Chunk;
-import org.bukkit.entity.Creature;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -75,7 +75,7 @@ public final class ForgottenLandEntityRules implements Listener {
 
     private void removeUnapprovedCreatures(Chunk chunk) {
         for (Entity entity : chunk.getEntities()) {
-            if (entity instanceof Creature && !isHoly(entity)) {
+            if (entity instanceof Mob && !isHoly(entity)) {
                 entity.remove();
             }
         }
