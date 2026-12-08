@@ -35,7 +35,9 @@ public final class ForgottenLandStructureGenerator implements Listener {
             return;
         }
 
-        Candidate small = candidate(world.getSeed(), chunkX, chunkZ, 32, 0.68, 0x4F1BBCDC);
+        Candidate small = candidate(world.getSeed(), chunkX, chunkZ,
+            Math.max(8, plugin.getConfig().getInt("forgotten-land.structures.small.region-size-chunks", 32)),
+            plugin.getConfig().getDouble("forgotten-land.structures.small.region-chance", 0.68), 0x4F1BBCDC);
         if (small.matches()) {
             build(world, chunkX, chunkZ, small.random(), false);
             return;
@@ -55,7 +57,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
                 Random region = new Random(mix(seed, rx, rz, 0x2C9277B5L));
                 int anchorX = rx * 96 + region.nextInt(96);
                 int anchorZ = rz * 96 + region.nextInt(96);
-                if (region.nextDouble() < 0.52
+                if (region.nextDouble() < plugin.getConfig().getDouble("forgotten-land.structures.landmarks.region-chance", 0.52)
                     && Math.abs(chunkX - anchorX) <= 1
                     && Math.abs(chunkZ - anchorZ) <= 1) {
                     return true;
