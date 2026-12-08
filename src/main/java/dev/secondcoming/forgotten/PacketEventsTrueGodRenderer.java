@@ -64,6 +64,10 @@ public final class PacketEventsTrueGodRenderer implements TrueGodManifestation.R
     }
 
     @Override
+    public void hideFrom(Player player) {
+    }
+
+    @Override
     public void destroy(Player viewer, int entityId) {
         PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, new WrapperPlayServerDestroyEntities(entityId));
     }
