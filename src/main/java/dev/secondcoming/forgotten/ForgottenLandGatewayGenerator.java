@@ -64,7 +64,7 @@ public final class ForgottenLandGatewayGenerator implements Listener {
             return;
         }
 
-        int y = world.getHighestBlockYAt(centerX, centerZ);
+        int y = world.getHighestBlockYAt(centerX, centerZ) + 1;
         if (!isClearNaturalArea(world, centerX, y, centerZ, 5, 7)) {
             return;
         }
