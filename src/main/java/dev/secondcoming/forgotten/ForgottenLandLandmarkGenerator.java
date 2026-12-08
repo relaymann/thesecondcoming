@@ -69,7 +69,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
 
         int centerX = (anchorX << 4) + 8;
         int centerZ = (anchorZ << 4) + 8;
-        int groundY = world.getHighestBlockYAt(centerX, centerZ);
+        int groundY = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING);
         if (!isClear(world, centerX, groundY, centerZ)) {
             return;
         }
