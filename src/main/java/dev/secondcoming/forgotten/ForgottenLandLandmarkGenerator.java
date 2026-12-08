@@ -188,7 +188,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         set(world, x + 4, y + 1, z - 4, Material.FURNACE);
         set(world, x - 4, y + 1, z + 4, Material.BARREL);
         set(world, x + 4, y + 1, z + 4, Material.WHITE_BED);
-        set(world, x, y + 4, z, Material.CHANDELIER);
+        set(world, x, y + 4, z, Material.LANTERN);
     }
 
     private void buildMonastery(World world, int x, int y, int z) {
