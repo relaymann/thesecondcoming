@@ -87,6 +87,7 @@ forgotten-land:
       region-size-chunks: 32
       region-chance: 0.68
     landmarks:
+      enabled: true
       region-size-chunks: 96
       region-chance: 0.52
   gateways:
