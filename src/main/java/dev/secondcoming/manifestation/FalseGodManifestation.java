@@ -2,6 +2,7 @@ package dev.secondcoming.manifestation;
 
 import dev.secondcoming.SecondComingPlugin;
 import dev.secondcoming.influence.InfluenceStage;
+import dev.secondcoming.influence.OverworldActivityRules;
 import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.Color;
@@ -69,7 +70,9 @@ public final class FalseGodManifestation {
             "manifestations.false-god.chance-per-check", 0.0015));
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
-            if (!isEligible(player) || apparitions.containsKey(player.getUniqueId())) {
+            if (!isEligible(player) || apparitions.containsKey(player.getUniqueId())
+                || OverworldActivityRules.classify(player, activityRadius())
+                    != OverworldActivityRules.Activity.ISOLATED) {
                 continue;
             }
             if (now - lastAppearances.getOrDefault(player.getUniqueId(), 0L) < cooldown) {
@@ -79,6 +82,10 @@ public final class FalseGodManifestation {
                 show(player);
             }
         }
+    }
+
+    private double activityRadius() {
+        return Math.max(1.0, plugin.getConfig().getDouble("overworld-activity.radius", 80.0));
     }
 
     private boolean isEligible(Player player) {
