@@ -338,6 +338,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         set(world, x, y + 1, z, Material.CHISELED_STONE_BRICKS);
         set(world, x, y + 2, z, Material.LANTERN);
         fill(world, x - 14, y + 7, z - 16, x + 14, y + 7, z + 16, Material.STONE_BRICK_SLAB);
+        fill(world, x - 2, y + 1, z + 16, x + 2, y + 3, z + 16, Material.AIR);
     }
 
     private void buildFallenCity(World world, int x, int y, int z) {
@@ -384,6 +385,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
             }
             world.getBlockAt(x, y + level, z).setBlockData(ladder, false);
         }
+        fill(world, x - 1, y + 2, z + radius, x + 1, y + 3, z + radius, Material.AIR);
     }
 
     private void buildHouseRoom(World world, int x, int y, int z, int halfWidth, int halfDepth, Material floor) {
