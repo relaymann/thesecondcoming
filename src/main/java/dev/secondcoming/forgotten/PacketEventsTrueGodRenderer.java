@@ -69,7 +69,10 @@ public final class PacketEventsTrueGodRenderer implements TrueGodManifestation.R
 
     @Override
     public void destroy(Player viewer, int entityId) {
-        PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, new WrapperPlayServerDestroyEntities(entityId));
+        if (viewer.isOnline()) {
+            PacketEvents.getAPI().getPlayerManager().sendPacket(
+                viewer, new WrapperPlayServerDestroyEntities(entityId));
+        }
     }
 
     private static ItemStack whiteArmor(Material material) {
