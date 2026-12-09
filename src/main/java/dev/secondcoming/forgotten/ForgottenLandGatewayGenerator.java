@@ -39,9 +39,12 @@ public final class ForgottenLandGatewayGenerator implements Listener {
             generateExitGateway(event);
             return;
         }
-        if (world.getEnvironment() == World.Environment.NORMAL
-            && !plugin.getServer().getWorlds().isEmpty()
-            && world.equals(plugin.getServer().getWorlds().getFirst())) {
+        World primaryOverworld = plugin.getServer().getWorlds().stream()
+            .filter(candidate -> candidate.getEnvironment() == World.Environment.NORMAL
+                && !dimension.isForgottenLand(candidate))
+            .findFirst()
+            .orElse(null);
+        if (world.getEnvironment() == World.Environment.NORMAL && world.equals(primaryOverworld)) {
             generateEntranceGateway(event);
         }
     }
