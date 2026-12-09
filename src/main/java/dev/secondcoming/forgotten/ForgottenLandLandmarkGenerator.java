@@ -41,8 +41,8 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
             for (int rz = regionZ - 1; rz <= regionZ + 1; rz++) {
                 Candidate candidate = candidate(world.getSeed(), rx, rz, regionSize);
                 if (!candidate.selected()
-                    || Math.abs(chunkX - candidate.chunkX()) > 1
-                    || Math.abs(chunkZ - candidate.chunkZ()) > 1) {
+                    || Math.abs(chunkX - candidate.chunkX()) > 2
+                    || Math.abs(chunkZ - candidate.chunkZ()) > 2) {
                     continue;
                 }
                 tryBuild(world, candidate);
@@ -63,8 +63,8 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
     private void tryBuild(World world, Candidate candidate) {
         int anchorX = candidate.chunkX();
         int anchorZ = candidate.chunkZ();
-        for (int x = anchorX - 1; x <= anchorX + 1; x++) {
-            for (int z = anchorZ - 1; z <= anchorZ + 1; z++) {
+        for (int x = anchorX - 2; x <= anchorX + 2; x++) {
+            for (int z = anchorZ - 2; z <= anchorZ + 2; z++) {
                 if (!world.isChunkLoaded(x, z)) {
                     return;
                 }
@@ -74,12 +74,12 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         int centerX = (anchorX << 4) + 8;
         int centerZ = (anchorZ << 4) + 8;
         int groundY = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING);
-        if (!protection.isAvailable(world, centerX - 22, centerX + 22, centerZ - 22, centerZ + 22)
+        if (!protection.isAvailable(world, centerX - 26, centerX + 26, centerZ - 26, centerZ + 26)
             || !isClear(world, centerX, groundY, centerZ)) {
             return;
         }
 
-        if (!protection.claim(world, centerX - 22, centerX + 22, centerZ - 22, centerZ + 22)) {
+        if (!protection.claim(world, centerX - 26, centerX + 26, centerZ - 26, centerZ + 26)) {
             return;
         }
         int type = candidate.random().nextInt(8);
@@ -97,8 +97,8 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
     }
 
     private boolean isClear(World world, int x, int y, int z) {
-        for (int dx = -22; dx <= 22; dx++) {
-            for (int dz = -22; dz <= 22; dz++) {
+        for (int dx = -26; dx <= 26; dx++) {
+            for (int dz = -26; dz <= 26; dz++) {
                 if (world.getBlockAt(x + dx, y, z + dz).getType() != Material.GRASS_BLOCK) {
                     return false;
                 }
