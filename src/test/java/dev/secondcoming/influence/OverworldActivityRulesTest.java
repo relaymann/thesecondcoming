@@ -6,6 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class OverworldActivityRulesTest {
     @Test
+    void classifiesZeroOneAndTwoNearbyPlayers() {
+        assertEquals(OverworldActivityRules.Activity.ISOLATED,
+            OverworldActivityRules.classifyNearbyCount(0));
+        assertEquals(OverworldActivityRules.Activity.PAIR,
+            OverworldActivityRules.classifyNearbyCount(1));
+        assertEquals(OverworldActivityRules.Activity.POPULATED,
+            OverworldActivityRules.classifyNearbyCount(2));
+        assertEquals(OverworldActivityRules.Activity.POPULATED,
+            OverworldActivityRules.classifyNearbyCount(3));
+    }
+
+    @Test
     void nearbyPlayersSuppressIsolatedActivity() {
         assertEquals(0.0, OverworldActivityRules.distanceMultiplier(79.0, 80.0));
     }
