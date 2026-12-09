@@ -11,6 +11,10 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
@@ -22,7 +26,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-public final class FalseGodManifestation {
+public final class FalseGodManifestation implements Listener {
     private final SecondComingPlugin plugin;
     private final PlayerProfileStore profiles;
     private final Map<UUID, Long> lastAppearances = new HashMap<>();
@@ -41,6 +45,7 @@ public final class FalseGodManifestation {
         }
         long interval = Math.max(20L, plugin.getConfig().getLong("manifestations.false-god.check-interval-seconds", 60L));
         long ticks = interval * 20L;
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
         attemptTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::checkPlayers, ticks, ticks);
     }
 
@@ -81,7 +86,8 @@ public final class FalseGodManifestation {
             if (now - lastAppearances.getOrDefault(player.getUniqueId(), 0L) < cooldown) {
                 continue;
             }
-            if (ThreadLocalRandom.current().nextDouble() < chance) {
+            double distanceMultiplier = OverworldActivityRules.isolationMultiplier(player, activityRadius());
+            if (ThreadLocalRandom.current().nextDouble() < chance * distanceMultiplier) {
                 show(player);
             }
         }
@@ -89,6 +95,35 @@ public final class FalseGodManifestation {
 
     private double activityRadius() {
         return Math.max(1.0, plugin.getConfig().getDouble("overworld-activity.radius", 80.0));
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        hideExistingFor(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onPlayerWorldChange(PlayerChangedWorldEvent event) {
+        hideExistingFor(event.getPlayer());
+    }
+
+    private void hideExistingFor(Player player) {
+        hideExistingNow(player);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                hideExistingNow(player);
+            }
+        });
+    }
+
+    private void hideExistingNow(Player player) {
+        for (Map.Entry<UUID, ArmorStand> entry : apparitions.entrySet()) {
+            ArmorStand stand = entry.getValue();
+            if (!entry.getKey().equals(player.getUniqueId()) && stand.isValid()
+                && stand.getWorld().equals(player.getWorld())) {
+                player.hideEntity(plugin, stand);
+            }
+        }
     }
 
     private boolean isEligible(Player player) {
@@ -114,9 +149,11 @@ public final class FalseGodManifestation {
         Location origin = viewer.getLocation();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double yaw = Math.toRadians(origin.getYaw() + random.nextDouble(-18.0, 18.0));
-        double distance = random.nextDouble(
-            plugin.getConfig().getDouble("manifestations.false-god.minimum-distance", 48.0),
-            plugin.getConfig().getDouble("manifestations.false-god.maximum-distance", 64.0));
+        double minimumDistance = Math.max(8.0,
+            plugin.getConfig().getDouble("manifestations.false-god.minimum-distance", 72.0));
+        double maximumDistance = Math.max(minimumDistance + 1.0,
+            plugin.getConfig().getDouble("manifestations.false-god.maximum-distance", 96.0));
+        double distance = random.nextDouble(minimumDistance, maximumDistance);
 
         int x = (int) Math.floor(origin.getX() - Math.sin(yaw) * distance);
         int z = (int) Math.floor(origin.getZ() + Math.cos(yaw) * distance);
