@@ -81,7 +81,7 @@ public final class SecondComingPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new DiscoveryGenerator(this, generationProtection), this);
 
-        falseGodManifestation = new FalseGodManifestation(this, profileStore);
+        falseGodManifestation = new FalseGodManifestation(this, profileStore, influenceEngine);
         falseGodManifestation.start();
 
         stalkingManifestation = new StalkingManifestation(this, profileStore, influenceEngine);
