@@ -70,11 +70,13 @@ public final class InfluenceEngine implements Listener {
             }
             PlayerProfile profile = profiles.get(player.getUniqueId());
             if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
-                double activityMultiplier = activityMultiplier(player);
-                if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead()
-                    && hasRecentActivity(player) && activityMultiplier > 0.0) {
-                    considerMemoryEcho(player, profile, activityMultiplier);
-                    considerHost(player, profile, activityMultiplier);
+                if (player.getWorld().getEnvironment() == org.bukkit.World.Environment.NORMAL) {
+                    double activityMultiplier = activityMultiplier(player);
+                    if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead()
+                        && hasRecentActivity(player) && activityMultiplier > 0.0) {
+                        considerMemoryEcho(player, profile, activityMultiplier);
+                        considerHost(player, profile, activityMultiplier);
+                    }
                 }
                 continue;
             }
@@ -83,7 +85,6 @@ public final class InfluenceEngine implements Listener {
                 continue;
             }
 
-            InfluenceStage previousStage = profile.getStage();
             double activityMultiplier = activityMultiplier(player);
             if (activityMultiplier <= 0.0) {
                 continue;
@@ -92,8 +93,9 @@ public final class InfluenceEngine implements Listener {
                 / 60.0 * activityMultiplier);
             updateStage(profile);
 
-            if (previousStage.ordinal() < InfluenceStage.TAKEOVER.ordinal()
-                && profile.getStage() == InfluenceStage.TAKEOVER) {
+            if (profile.getStage() == InfluenceStage.TAKEOVER
+                && OverworldActivityRules.classify(player, activityRadius())
+                    == OverworldActivityRules.Activity.ISOLATED) {
                 scheduleTransformation(player);
             }
 
@@ -105,7 +107,8 @@ public final class InfluenceEngine implements Listener {
         if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
             return false;
         }
-        if (player.getGameMode() != GameMode.SURVIVAL || player.isDead() || player.isSleeping()) {
+        if (player.getWorld().getEnvironment() != org.bukkit.World.Environment.NORMAL
+            || player.getGameMode() != GameMode.SURVIVAL || player.isDead() || player.isSleeping()) {
             return false;
         }
 
@@ -163,7 +166,9 @@ public final class InfluenceEngine implements Listener {
             UUID playerId = player.getUniqueId();
             scheduledTransformations.remove(playerId);
 
-            if (!player.isOnline() || player.isDead()) {
+            if (!player.isOnline() || !isEligible(player)
+                || OverworldActivityRules.classify(player, activityRadius())
+                    != OverworldActivityRules.Activity.ISOLATED) {
                 return;
             }
 
@@ -201,7 +206,7 @@ public final class InfluenceEngine implements Listener {
             return;
         }
         if (event.getFrom().getWorld().equals(event.getTo().getWorld())
-            && event.getFrom().distanceSquared(event.getTo()) < 0.25) {
+            && event.getFrom().distanceSquared(event.getTo()) < 0.0025) {
             return;
         }
         lastMeaningfulMovement.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
