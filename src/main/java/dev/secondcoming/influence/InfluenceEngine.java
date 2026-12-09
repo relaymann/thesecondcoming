@@ -70,9 +70,14 @@ public final class InfluenceEngine implements Listener {
             }
             PlayerProfile profile = profiles.get(player.getUniqueId());
             if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
-                if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead() && hasRecentActivity(player)) {
-                    considerMemoryEcho(player, profile);
-                    considerHost(player, profile);
+                double activityMultiplier = activityMultiplier(player);
+                if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead()
+                    && hasRecentActivity(player) && activityMultiplier > 0.0) {
+                    considerMemoryEcho(player, profile, activityMultiplier);
+                    if (OverworldActivityRules.classify(player, activityRadius())
+                        == OverworldActivityRules.Activity.ISOLATED) {
+                        considerHost(player, profile);
+                    }
                 }
                 continue;
             }
@@ -82,7 +87,12 @@ public final class InfluenceEngine implements Listener {
             }
 
             InfluenceStage previousStage = profile.getStage();
-            profile.addExposure(plugin.getConfig().getDouble("progression.evaluation-interval-seconds", 60.0) / 60.0);
+            double activityMultiplier = activityMultiplier(player);
+            if (activityMultiplier <= 0.0) {
+                continue;
+            }
+            profile.addExposure(plugin.getConfig().getDouble("progression.evaluation-interval-seconds", 60.0)
+                / 60.0 * activityMultiplier);
             updateStage(profile);
 
             if (previousStage.ordinal() < InfluenceStage.TAKEOVER.ordinal()
@@ -120,17 +130,8 @@ public final class InfluenceEngine implements Listener {
             return false;
         }
 
-        double isolationRadius = plugin.getConfig().getDouble("progression.isolation-radius", 48.0);
-        double isolationRadiusSquared = isolationRadius * isolationRadius;
-        for (Player nearby : player.getWorld().getPlayers()) {
-            if (nearby.equals(player) || nearby.getGameMode() == GameMode.SPECTATOR) {
-                continue;
-            }
-            if (nearby.getLocation().distanceSquared(location) <= isolationRadiusSquared) {
-                return false;
-            }
-        }
-        return true;
+        return OverworldActivityRules.classify(player, activityRadius())
+            != OverworldActivityRules.Activity.POPULATED;
     }
 
     private void updateStage(PlayerProfile profile) {
@@ -256,8 +257,9 @@ public final class InfluenceEngine implements Listener {
             return;
         }
 
-        double chance = plugin.getConfig().getDouble("anomalies.chance-per-evaluation", 0.016);
-        if (ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
+        double chance = plugin.getConfig().getDouble("anomalies.chance-per-evaluation", 0.004)
+            * activityMultiplier(player);
+        if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
             return;
         }
 
@@ -270,14 +272,15 @@ public final class InfluenceEngine implements Listener {
         profile.markAnomaly();
     }
 
-    private void considerMemoryEcho(Player player, PlayerProfile profile) {
+    private void considerMemoryEcho(Player player, PlayerProfile profile, double activityMultiplier) {
         if (!plugin.getConfig().getBoolean("fallen-angels.memory-echoes.enabled", true)
             || !cooldownElapsed(profile, "fallen-angels.memory-echoes.cooldown-minutes", 90L)) {
             return;
         }
 
-        double chance = plugin.getConfig().getDouble("fallen-angels.memory-echoes.chance-per-evaluation", 0.003);
-        if (ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
+        double chance = plugin.getConfig().getDouble("fallen-angels.memory-echoes.chance-per-evaluation", 0.0008)
+            * activityMultiplier;
+        if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
             return;
         }
 
@@ -345,6 +348,14 @@ public final class InfluenceEngine implements Listener {
             plugin.getConfig().getDouble("fallen-angels.host-seeking.exposure-minutes", 1.0));
         profiles.get(host.getUniqueId()).addExposure(exposure);
         sourceProfile.markHostAttempt();
+    }
+
+    private double activityRadius() {
+        return Math.max(1.0, plugin.getConfig().getDouble("overworld-activity.radius", 80.0));
+    }
+
+    private double activityMultiplier(Player player) {
+        return OverworldActivityRules.eventChanceMultiplier(player, activityRadius());
     }
 
     private boolean cooldownElapsed(PlayerProfile profile, String path, long defaultMinutes) {
