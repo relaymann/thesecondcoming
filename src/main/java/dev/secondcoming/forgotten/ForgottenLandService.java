@@ -57,7 +57,7 @@ public final class ForgottenLandService {
         int x = 0;
         int z = 0;
         int floorY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
-        if (world.getBlockAt(x, floorY, z).getType() != Material.GRASS_BLOCK) {
+        if (!hasNaturalGatewayArea(x, floorY, z)) {
             return;
         }
         Material[] stone = {
@@ -86,6 +86,22 @@ public final class ForgottenLandService {
         }
         plugin.getConfig().set("forgotten-land.return-gateway-created", true);
         plugin.saveConfig();
+    }
+
+    private boolean hasNaturalGatewayArea(int x, int floorY, int z) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (world.getBlockAt(x + dx, floorY, z + dz).getType() != Material.GRASS_BLOCK) {
+                    return false;
+                }
+                for (int dy = 1; dy <= 5; dy++) {
+                    if (!world.getBlockAt(x + dx, floorY + dy, z + dz).getType().isAir()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     public World world() {
