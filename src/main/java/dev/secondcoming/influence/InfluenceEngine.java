@@ -156,7 +156,8 @@ public final class InfluenceEngine implements Listener {
     }
 
     private void scheduleTransformation(Player player) {
-        if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
+        if (!plugin.getConfig().getBoolean("progression.enabled", true)
+            || player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
             return;
         }
         PlayerProfile profile = profiles.get(player.getUniqueId());
