@@ -77,7 +77,7 @@ public final class SecondComingPlugin extends JavaPlugin {
         influenceEngine = new InfluenceEngine(this, profileStore);
         influenceEngine.start();
 
-        getServer().getPluginManager().registerEvents(new DiscoveryGenerator(this), this);
+        getServer().getPluginManager().registerEvents(new DiscoveryGenerator(this, generationProtection), this);
 
         falseGodManifestation = new FalseGodManifestation(this, profileStore);
         falseGodManifestation.start();
