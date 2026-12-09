@@ -125,9 +125,11 @@ public final class TrueGodManifestation implements Listener {
         Location origin = viewer.getLocation();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double angle = random.nextDouble(0.0, Math.PI * 2.0);
-        double distance = random.nextDouble(
-            Math.max(24.0, plugin.getConfig().getDouble("forgotten-land.true-god.minimum-distance", 48.0)),
-            Math.max(25.0, plugin.getConfig().getDouble("forgotten-land.true-god.maximum-distance", 112.0)));
+        double minimumDistance = Math.max(24.0,
+            plugin.getConfig().getDouble("forgotten-land.true-god.minimum-distance", 48.0));
+        double maximumDistance = Math.max(minimumDistance + 1.0,
+            plugin.getConfig().getDouble("forgotten-land.true-god.maximum-distance", 112.0));
+        double distance = random.nextDouble(minimumDistance, maximumDistance);
 
         int x = (int) Math.floor(origin.getX() + Math.cos(angle) * distance);
         int z = (int) Math.floor(origin.getZ() + Math.sin(angle) * distance);
@@ -141,7 +143,8 @@ public final class TrueGodManifestation implements Listener {
         }
         Location location = new Location(world, x + 0.5, groundY + 1.0, z + 0.5);
         if (!location.getBlock().isPassable()
-            || !location.clone().add(0.0, 1.0, 0.0).getBlock().isPassable()) {
+            || !location.clone().add(0.0, 1.0, 0.0).getBlock().isPassable()
+            || !location.clone().add(0.0, 2.0, 0.0).getBlock().isPassable()) {
             return;
         }
 
