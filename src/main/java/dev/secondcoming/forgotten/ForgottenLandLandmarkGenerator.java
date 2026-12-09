@@ -406,6 +406,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         fill(world, x - halfWidth + 1, y, z - halfDepth + 1,
             x + halfWidth - 1, y + 2, z + halfDepth - 1, Material.AIR);
         set(world, x, y, z + halfDepth, Material.AIR);
+        set(world, x, y + 1, z + halfDepth, Material.AIR);
         set(world, x - 1, y, z - 1, Material.BARREL);
         set(world, x + 1, y, z - 1, Material.CRAFTING_TABLE);
         set(world, x, y, z + 1, Material.WHITE_BED);
