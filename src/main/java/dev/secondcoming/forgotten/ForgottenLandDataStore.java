@@ -127,6 +127,7 @@ public final class ForgottenLandDataStore {
             player.setFoodLevel(snapshot.getInt("food", 20));
             player.setSaturation((float) snapshot.getDouble("saturation", 5.0));
             player.getOpenInventory().setCursor(snapshot.getItemStack("cursor"));
+            player.saveData();
 
             try (PreparedStatement delete = connection.prepareStatement(
                 "DELETE FROM forgotten_deaths WHERE player_uuid = ?")) {
