@@ -27,6 +27,13 @@ class PlayerProfileTest {
     }
 
     @Test
+    void invalidPersistedExposureFallsBackToZero() {
+        PlayerProfile profile = new PlayerProfile(Double.NaN, InfluenceStage.CONTACT, 0L, 0L);
+
+        assertEquals(0.0, profile.getExposure(), 0.000001);
+    }
+
+    @Test
     void stageProgressionCannotMoveBackwards() {
         PlayerProfile profile = new PlayerProfile();
 
