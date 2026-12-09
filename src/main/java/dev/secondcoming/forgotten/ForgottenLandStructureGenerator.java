@@ -4,6 +4,7 @@ import org.bukkit.HeightMap;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Stairs;
@@ -182,12 +183,14 @@ public final class ForgottenLandStructureGenerator implements Listener {
             }
         }
         fill(world, x - 3, y + height, z - 3, x + 3, y + height, z + 3, Material.SPRUCE_SLAB);
-        world.getBlockAt(x, y, z).setType(Material.LADDER, false);
-        world.getBlockAt(x, y + 1, z).setType(Material.LADDER, false);
-        world.getBlockAt(x, y + 2, z).setType(Material.LADDER, false);
-        world.getBlockAt(x, y + 3, z).setType(Material.LADDER, false);
-        world.getBlockAt(x, y + 4, z).setType(Material.LADDER, false);
-        world.getBlockAt(x, y + 5, z).setType(Material.LADDER, false);
+        for (int level = 0; level < height; level++) {
+            world.getBlockAt(x, y + level, z - 1).setType(Material.STRIPPED_SPRUCE_LOG, false);
+            BlockData ladder = Material.LADDER.createBlockData();
+            if (ladder instanceof Directional directional) {
+                directional.setFacing(BlockFace.SOUTH);
+            }
+            world.getBlockAt(x, y + level, z).setBlockData(ladder, false);
+        }
     }
 
     private void buildChapel(World world, int x, int y, int z, Random random) {
