@@ -104,7 +104,7 @@ public final class StalkingManifestation implements Listener {
             || player.getWorld().getEnvironment() != World.Environment.NORMAL
             || player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)
             || OverworldActivityRules.classify(player, activityRadius())
-                == OverworldActivityRules.Activity.POPULATED) {
+                != OverworldActivityRules.Activity.ISOLATED) {
             return false;
         }
         InfluenceStage stage = profiles.get(player.getUniqueId()).getStage();
@@ -300,10 +300,15 @@ public final class StalkingManifestation implements Listener {
             }
             if (form != Form.ANGEL && ThreadLocalRandom.current().nextInt(4) == 0) {
                 Location eyes = figure.getLocation().add(0.0, 1.68, 0.0);
+                double yaw = Math.toRadians(figure.getLocation().getYaw());
+                double frontX = -Math.sin(yaw) * 0.14;
+                double frontZ = Math.cos(yaw) * 0.14;
+                double sideX = Math.cos(yaw) * 0.105;
+                double sideZ = Math.sin(yaw) * 0.105;
                 Particle.DustOptions black = new Particle.DustOptions(Color.BLACK, 0.22f);
-                viewer.spawnParticle(Particle.DUST, eyes.clone().add(-0.105, 0.0, 0.12),
+                viewer.spawnParticle(Particle.DUST, eyes.clone().add(frontX - sideX, 0.0, frontZ - sideZ),
                     1, 0.0, 0.0, 0.0, 0.0, black);
-                viewer.spawnParticle(Particle.DUST, eyes.clone().add(0.105, 0.0, 0.12),
+                viewer.spawnParticle(Particle.DUST, eyes.clone().add(frontX + sideX, 0.0, frontZ + sideZ),
                     1, 0.0, 0.0, 0.0, 0.0, black);
             } else if (form == Form.ANGEL && ticks == 10) {
                 viewer.playSound(figure.getLocation(), "minecraft:block.amethyst_block.chime",
