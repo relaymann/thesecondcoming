@@ -4,7 +4,6 @@ import dev.secondcoming.SecondComingPlugin;
 import dev.secondcoming.influence.InfluenceStage;
 import dev.secondcoming.influence.OverworldActivityRules;
 import dev.secondcoming.influence.InfluenceEngine;
-import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -154,8 +153,7 @@ public final class FalseGodManifestation implements Listener {
             return false;
         }
 
-        long time = player.getWorld().getTime();
-        return time >= 13000L && time <= 23000L;
+        return true;
     }
 
     private void show(Player viewer) {
