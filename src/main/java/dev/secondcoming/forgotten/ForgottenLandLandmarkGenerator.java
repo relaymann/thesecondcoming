@@ -14,10 +14,12 @@ import java.util.Random;
 public final class ForgottenLandLandmarkGenerator implements Listener {
     private final JavaPlugin plugin;
     private final ForgottenLandService dimension;
+    private final ForgottenLandGenerationProtection protection;
 
-    public ForgottenLandLandmarkGenerator(JavaPlugin plugin, ForgottenLandService dimension) {
+    public ForgottenLandLandmarkGenerator(JavaPlugin plugin, ForgottenLandService dimension, ForgottenLandGenerationProtection protection) {
         this.plugin = plugin;
         this.dimension = dimension;
+        this.protection = protection;
     }
 
     @EventHandler
@@ -72,10 +74,14 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         int centerX = (anchorX << 4) + 8;
         int centerZ = (anchorZ << 4) + 8;
         int groundY = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING);
-        if (!isClear(world, centerX, groundY, centerZ)) {
+        if (!protection.isAvailable(world, centerX - 22, centerX + 22, centerZ - 22, centerZ + 22)
+            || !isClear(world, centerX, groundY, centerZ)) {
             return;
         }
 
+        if (!protection.claim(world, centerX - 22, centerX + 22, centerZ - 22, centerZ + 22)) {
+            return;
+        }
         int type = candidate.random().nextInt(8);
         switch (type) {
             case 0 -> buildCathedral(world, centerX, groundY, centerZ);
