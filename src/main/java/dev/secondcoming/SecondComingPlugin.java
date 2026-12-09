@@ -5,6 +5,7 @@ import dev.secondcoming.forgotten.ForgottenLandDataStore;
 import dev.secondcoming.forgotten.ForgottenLandDeathProtection;
 import dev.secondcoming.forgotten.ForgottenLandEntityRules;
 import dev.secondcoming.forgotten.ForgottenLandGatewayGenerator;
+import dev.secondcoming.forgotten.ForgottenLandGenerationProtection;
 import dev.secondcoming.forgotten.ForgottenLandGatewayListener;
 import dev.secondcoming.forgotten.ForgottenLandLandmarkGenerator;
 import dev.secondcoming.forgotten.ForgottenLandService;
@@ -53,17 +54,19 @@ public final class SecondComingPlugin extends JavaPlugin {
             return;
         }
 
+        ForgottenLandGenerationProtection generationProtection = new ForgottenLandGenerationProtection(this);
+        getServer().getPluginManager().registerEvents(generationProtection, this);
         getServer().getPluginManager().registerEvents(new ForgottenLandDeathProtection(
             this, forgottenLandDataStore, ForgottenLandService.WORLD_NAME
         ), this);
         ForgottenLandEntityRules entityRules = new ForgottenLandEntityRules(this, forgottenLand);
         getServer().getPluginManager().registerEvents(entityRules, this);
         entityRules.enforceLoadedChunks();
-        getServer().getPluginManager().registerEvents(new ForgottenLandStructureGenerator(this, forgottenLand), this);
-        getServer().getPluginManager().registerEvents(new ForgottenLandLandmarkGenerator(this, forgottenLand), this);
-        getServer().getPluginManager().registerEvents(new ForgottenLandUndergroundGenerator(this, forgottenLand), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandStructureGenerator(this, forgottenLand, generationProtection), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandLandmarkGenerator(this, forgottenLand, generationProtection), this);
+        getServer().getPluginManager().registerEvents(new ForgottenLandUndergroundGenerator(this, forgottenLand, generationProtection), this);
         getServer().getPluginManager().registerEvents(new ForgottenLandGatewayGenerator(
-            this, forgottenLand, forgottenLandDataStore
+            this, forgottenLand, forgottenLandDataStore, generationProtection
         ), this);
         getServer().getPluginManager().registerEvents(new ForgottenLandGatewayListener(
             this, forgottenLand, forgottenLandDataStore
