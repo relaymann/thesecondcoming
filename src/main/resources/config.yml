@@ -1,3 +1,6 @@
+spawn-balance:
+  chance-multiplier: 0.25
+
 overworld-activity:
   radius: 80
 
@@ -21,23 +24,23 @@ transformation:
 anomalies:
   enabled: true
   minimum-stage: INFLUENCE
-  cooldown-minutes: 120
-  chance-per-evaluation: 0.004
+  cooldown-minutes: 240
+  chance-per-evaluation: 0.001
   sound-volume: 0.12
   sound-pitch: 0.72
 
 fallen-angels:
   memory-echoes:
     enabled: true
-    cooldown-minutes: 180
-    chance-per-evaluation: 0.0008
+    cooldown-minutes: 360
+    chance-per-evaluation: 0.0002
     volume: 0.10
     pitch: 0.82
   host-seeking:
     enabled: true
     radius: 5.0
-    cooldown-minutes: 180
-    chance-per-evaluation: 0.001
+    cooldown-minutes: 360
+    chance-per-evaluation: 0.00025
     exposure-minutes: 0.5
 
 storage:
@@ -65,17 +68,17 @@ discoveries:
 manifestations:
   false-god:
     enabled: true
-    check-interval-seconds: 120
-    chance-per-check: 0.0002
-    cooldown-minutes: 720
+    check-interval-seconds: 180
+    chance-per-check: 0.00005
+    cooldown-minutes: 1440
     minimum-distance: 72
     maximum-distance: 96
     duration-ticks: 40
   stalking:
     enabled: true
-    check-interval-seconds: 90
-    chance-per-check: 0.0006
-    cooldown-minutes: 240
+    check-interval-seconds: 180
+    chance-per-check: 0.00015
+    cooldown-minutes: 480
 
 forgotten-land:
   enabled: true
@@ -116,9 +119,9 @@ forgotten-land:
   true-god:
     enabled: true
     individual-sightings: true
-    chance-per-check: 0.00008
-    check-interval-seconds: 90
-    cooldown-minutes: 720
+    chance-per-check: 0.00002
+    check-interval-seconds: 180
+    cooldown-minutes: 1440
     minimum-distance: 48
     maximum-distance: 112
     duration-ticks: 50

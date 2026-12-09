@@ -104,9 +104,10 @@ public final class TrueGodManifestation implements Listener {
     private void checkPlayers() {
         long now = System.currentTimeMillis();
         long cooldown = Math.max(60L,
-            plugin.getConfig().getLong("forgotten-land.true-god.cooldown-minutes", 720L)) * 60_000L;
+            plugin.getConfig().getLong("forgotten-land.true-god.cooldown-minutes", 1440L)) * 60_000L;
         double chance = clamp(plugin.getConfig().getDouble(
-            "forgotten-land.true-god.chance-per-check", 0.00008));
+            "forgotten-land.true-god.chance-per-check", 0.00002)
+            * spawnChanceMultiplier());
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (!dimension.isForgottenLand(player.getWorld())
@@ -227,6 +228,10 @@ public final class TrueGodManifestation implements Listener {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    private double spawnChanceMultiplier() {
+        return clamp(plugin.getConfig().getDouble("spawn-balance.chance-multiplier", 0.25));
     }
 
     private double clamp(double value) {

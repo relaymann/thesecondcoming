@@ -78,9 +78,10 @@ public final class StalkingManifestation implements Listener {
     private void checkPlayers() {
         long now = System.currentTimeMillis();
         long cooldown = Math.max(60L,
-            plugin.getConfig().getLong("manifestations.stalking.cooldown-minutes", 240L)) * 60_000L;
+            plugin.getConfig().getLong("manifestations.stalking.cooldown-minutes", 480L)) * 60_000L;
         double baseChance = clamp(plugin.getConfig().getDouble(
-            "manifestations.stalking.chance-per-check", 0.0006));
+            "manifestations.stalking.chance-per-check", 0.00015)
+            * spawnChanceMultiplier());
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (OverworldManifestationSlots.activeTargetCount() >= 2
@@ -246,6 +247,10 @@ public final class StalkingManifestation implements Listener {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    private double spawnChanceMultiplier() {
+        return clamp(plugin.getConfig().getDouble("spawn-balance.chance-multiplier", 0.25));
     }
 
     private double activityRadius() {

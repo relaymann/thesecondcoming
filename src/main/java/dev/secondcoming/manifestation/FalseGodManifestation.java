@@ -79,9 +79,10 @@ public final class FalseGodManifestation implements Listener {
     private void checkPlayers() {
         long now = System.currentTimeMillis();
         long cooldown = Math.max(60L,
-            plugin.getConfig().getLong("manifestations.false-god.cooldown-minutes", 360L)) * 60_000L;
+            plugin.getConfig().getLong("manifestations.false-god.cooldown-minutes", 1440L)) * 60_000L;
         double chance = clamp(plugin.getConfig().getDouble(
-            "manifestations.false-god.chance-per-check", 0.0015));
+            "manifestations.false-god.chance-per-check", 0.00005)
+            * spawnChanceMultiplier());
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (apparitions.size() >= 2 || OverworldManifestationSlots.activeTargetCount() >= 2) {
@@ -104,6 +105,10 @@ public final class FalseGodManifestation implements Listener {
                 show(player);
             }
         }
+    }
+
+    private double spawnChanceMultiplier() {
+        return clamp(plugin.getConfig().getDouble("spawn-balance.chance-multiplier", 0.25));
     }
 
     private double activityRadius() {

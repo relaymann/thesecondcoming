@@ -264,8 +264,8 @@ public final class InfluenceEngine implements Listener {
             return;
         }
 
-        double chance = plugin.getConfig().getDouble("anomalies.chance-per-evaluation", 0.004)
-            * activityMultiplier(player);
+        double chance = plugin.getConfig().getDouble("anomalies.chance-per-evaluation", 0.001)
+            * spawnChanceMultiplier() * activityMultiplier(player);
         if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
             return;
         }
@@ -285,8 +285,8 @@ public final class InfluenceEngine implements Listener {
             return;
         }
 
-        double chance = plugin.getConfig().getDouble("fallen-angels.memory-echoes.chance-per-evaluation", 0.0008)
-            * activityMultiplier;
+        double chance = plugin.getConfig().getDouble("fallen-angels.memory-echoes.chance-per-evaluation", 0.0002)
+            * spawnChanceMultiplier() * activityMultiplier;
         if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= clampChance(chance)) {
             return;
         }
@@ -317,8 +317,8 @@ public final class InfluenceEngine implements Listener {
         }
 
         double chance = clampChance(
-            plugin.getConfig().getDouble("fallen-angels.host-seeking.chance-per-evaluation", 0.001)
-                * activityMultiplier);
+            plugin.getConfig().getDouble("fallen-angels.host-seeking.chance-per-evaluation", 0.00025)
+                * spawnChanceMultiplier() * activityMultiplier);
         if (ThreadLocalRandom.current().nextDouble() >= chance) {
             return;
         }
@@ -356,6 +356,10 @@ public final class InfluenceEngine implements Listener {
             plugin.getConfig().getDouble("fallen-angels.host-seeking.exposure-minutes", 1.0));
         profiles.get(host.getUniqueId()).addExposure(exposure);
         sourceProfile.markHostAttempt();
+    }
+
+    private double spawnChanceMultiplier() {
+        return clampChance(plugin.getConfig().getDouble("spawn-balance.chance-multiplier", 0.25));
     }
 
     private double activityRadius() {
