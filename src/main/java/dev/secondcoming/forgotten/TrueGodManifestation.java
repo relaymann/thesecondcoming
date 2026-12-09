@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.inventory.EntityEquipment;
@@ -74,6 +75,11 @@ public final class TrueGodManifestation implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         remove(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onDeath(PlayerDeathEvent event) {
+        remove(event.getEntity());
     }
 
     @EventHandler
@@ -174,7 +180,7 @@ public final class TrueGodManifestation implements Listener {
 
             @Override
             public void run() {
-                if (!viewer.isOnline()
+                if (!viewer.isOnline() || viewer.isDead()
                     || !dimension.isForgottenLand(viewer.getWorld())
                     || viewer.getLocation().distanceSquared(location) < 144.0
                     || elapsed >= duration) {
