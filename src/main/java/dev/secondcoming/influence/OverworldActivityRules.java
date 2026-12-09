@@ -25,6 +25,13 @@ public final class OverworldActivityRules {
                 return Activity.POPULATED;
             }
         }
+        return classifyNearbyCount(nearbyPlayers);
+    }
+
+    static Activity classifyNearbyCount(int nearbyPlayers) {
+        if (nearbyPlayers >= 2) {
+            return Activity.POPULATED;
+        }
         return nearbyPlayers == 1 ? Activity.PAIR : Activity.ISOLATED;
     }
 
