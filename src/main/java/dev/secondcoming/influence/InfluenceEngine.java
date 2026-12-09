@@ -74,10 +74,7 @@ public final class InfluenceEngine implements Listener {
                 if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead()
                     && hasRecentActivity(player) && activityMultiplier > 0.0) {
                     considerMemoryEcho(player, profile, activityMultiplier);
-                    if (OverworldActivityRules.classify(player, activityRadius())
-                        == OverworldActivityRules.Activity.ISOLATED) {
-                        considerHost(player, profile);
-                    }
+                    considerHost(player, profile, activityMultiplier);
                 }
                 continue;
             }
@@ -298,7 +295,7 @@ public final class InfluenceEngine implements Listener {
         profile.markAnomaly();
     }
 
-    private void considerHost(Player fallenAngel, PlayerProfile sourceProfile) {
+    private void considerHost(Player fallenAngel, PlayerProfile sourceProfile, double activityMultiplier) {
         if (!plugin.getConfig().getBoolean("fallen-angels.host-seeking.enabled", true)) {
             return;
         }
@@ -310,7 +307,8 @@ public final class InfluenceEngine implements Listener {
         }
 
         double chance = clampChance(
-            plugin.getConfig().getDouble("fallen-angels.host-seeking.chance-per-evaluation", 0.004));
+            plugin.getConfig().getDouble("fallen-angels.host-seeking.chance-per-evaluation", 0.001)
+                * activityMultiplier);
         if (ThreadLocalRandom.current().nextDouble() >= chance) {
             return;
         }
