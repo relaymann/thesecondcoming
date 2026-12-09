@@ -84,7 +84,7 @@ public final class SecondComingPlugin extends JavaPlugin {
         falseGodManifestation = new FalseGodManifestation(this, profileStore);
         falseGodManifestation.start();
 
-        stalkingManifestation = new StalkingManifestation(this, profileStore);
+        stalkingManifestation = new StalkingManifestation(this, profileStore, influenceEngine);
         stalkingManifestation.start();
 
         long saveTicks = Math.max(1L, getConfig().getLong("storage.save-interval-minutes", 5L)) * 1200L;
