@@ -12,10 +12,12 @@ import java.util.Random;
 public final class ForgottenLandUndergroundGenerator implements Listener {
     private final JavaPlugin plugin;
     private final ForgottenLandService dimension;
+    private final ForgottenLandGenerationProtection protection;
 
-    public ForgottenLandUndergroundGenerator(JavaPlugin plugin, ForgottenLandService dimension) {
+    public ForgottenLandUndergroundGenerator(JavaPlugin plugin, ForgottenLandService dimension, ForgottenLandGenerationProtection protection) {
         this.plugin = plugin;
         this.dimension = dimension;
+        this.protection = protection;
     }
 
     @EventHandler
@@ -46,7 +48,8 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
         int x = (chunkX << 4) + 8;
         int z = (chunkZ << 4) + 8;
         int y = 20 + random.nextInt(17);
-        if (!isNatural(event.getWorld(), x, y, z)) {
+        if (!isNatural(event.getWorld(), x, y, z)
+            || !protection.claim(event.getWorld(), x - 5, x + 5, z - 5, z + 5)) {
             return;
         }
 
