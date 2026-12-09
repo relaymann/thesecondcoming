@@ -3,6 +3,7 @@ package dev.secondcoming.forgotten;
 import org.bukkit.Material;
 import org.bukkit.HeightMap;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
