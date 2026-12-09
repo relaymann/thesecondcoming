@@ -12,7 +12,7 @@ public final class PlayerProfile {
     }
 
     public PlayerProfile(double exposure, InfluenceStage stage, long lastAnomalyAt, long lastStageChangeAt) {
-        this.exposure = Math.max(0.0, exposure);
+        this.exposure = Double.isFinite(exposure) ? Math.max(0.0, exposure) : 0.0;
         this.stage = stage == null ? InfluenceStage.UNTOUCHED : stage;
         this.lastAnomalyAt = Math.max(0L, lastAnomalyAt);
         this.lastStageChangeAt = Math.max(0L, lastStageChangeAt);
