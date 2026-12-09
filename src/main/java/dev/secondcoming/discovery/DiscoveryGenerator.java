@@ -2,6 +2,7 @@ package dev.secondcoming.discovery;
 
 import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.forgotten.ForgottenLandGenerationProtection;
+import dev.secondcoming.influence.OverworldActivityRules;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -10,12 +11,14 @@ import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class DiscoveryGenerator implements Listener {
     private static final Set<Material> NATURAL_GROUND = Set.of(
@@ -66,6 +69,30 @@ public final class DiscoveryGenerator implements Listener {
 
         int x = (chunk.getX() << 4) + 8;
         int z = (chunk.getZ() << 4) + 8;
+        Player nearestPlayer = null;
+        double nearestDistanceSquared = Double.MAX_VALUE;
+        for (Player candidate : world.getPlayers()) {
+            if (candidate.isDead() || candidate.getGameMode() == org.bukkit.GameMode.SPECTATOR) {
+                continue;
+            }
+            Location playerLocation = candidate.getLocation();
+            double dx = playerLocation.getX() - x;
+            double dz = playerLocation.getZ() - z;
+            double distanceSquared = dx * dx + dz * dz;
+            if (distanceSquared < nearestDistanceSquared) {
+                nearestDistanceSquared = distanceSquared;
+                nearestPlayer = candidate;
+            }
+        }
+        if (nearestPlayer == null) {
+            return;
+        }
+        double activityRadius = Math.max(1.0, plugin.getConfig().getDouble("overworld-activity.radius", 80.0));
+        double activityMultiplier = OverworldActivityRules.eventChanceMultiplier(nearestPlayer, activityRadius);
+        if (activityMultiplier <= 0.0 || ThreadLocalRandom.current().nextDouble() >= activityMultiplier) {
+            return;
+        }
+
         int minimumDistance = Math.max(0, plugin.getConfig().getInt("discoveries.structures.minimum-distance-from-spawn", 384));
         Location spawn = world.getSpawnLocation();
         if (spawn.distanceSquared(new Location(world, x, spawn.getY(), z)) < (double) minimumDistance * minimumDistance) {
