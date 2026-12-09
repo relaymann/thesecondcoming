@@ -112,8 +112,7 @@ public final class StalkingManifestation implements Listener {
             || stage == InfluenceStage.FALLEN_ANGEL) {
             return false;
         }
-        long time = player.getWorld().getTime();
-        return time >= 13000L && time <= 23000L;
+        return true;
     }
 
     private void begin(Player viewer) {
