@@ -224,7 +224,13 @@ public final class StalkingManifestation implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        hideFrom(event.getPlayer());
+        Player player = event.getPlayer();
+        hideFrom(player);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                hideFrom(player);
+            }
+        });
     }
 
     @EventHandler
