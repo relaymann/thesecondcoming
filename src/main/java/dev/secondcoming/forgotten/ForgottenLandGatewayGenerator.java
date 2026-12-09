@@ -20,11 +20,13 @@ public final class ForgottenLandGatewayGenerator implements Listener {
     private final JavaPlugin plugin;
     private final ForgottenLandService dimension;
     private final ForgottenLandDataStore store;
+    private final ForgottenLandGenerationProtection protection;
 
-    public ForgottenLandGatewayGenerator(JavaPlugin plugin, ForgottenLandService dimension, ForgottenLandDataStore store) {
+    public ForgottenLandGatewayGenerator(JavaPlugin plugin, ForgottenLandService dimension, ForgottenLandDataStore store, ForgottenLandGenerationProtection protection) {
         this.plugin = plugin;
         this.dimension = dimension;
         this.store = store;
+        this.protection = protection;
     }
 
     @EventHandler
@@ -68,7 +70,8 @@ public final class ForgottenLandGatewayGenerator implements Listener {
         }
 
         int y = world.getHighestBlockYAt(centerX, centerZ, HeightMap.MOTION_BLOCKING) + 1;
-        if (!isClearNaturalArea(world, centerX, y, centerZ, 5, 7)) {
+        if (!isClearNaturalArea(world, centerX, y, centerZ, 5, 7)
+            || !protection.claim(world, centerX - 5, centerX + 5, centerZ - 5, centerZ + 5)) {
             return;
         }
         buildGateway(world, centerX, y, centerZ, "entrance");
