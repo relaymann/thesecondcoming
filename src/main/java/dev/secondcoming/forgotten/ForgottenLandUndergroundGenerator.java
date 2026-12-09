@@ -53,7 +53,7 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
         int z = (chunkZ << 4) + 8;
         int y = 20 + random.nextInt(17);
         if (!isNatural(event.getWorld(), x, y, z)
-            || !hasNaturalSurfaceAccess(event.getWorld(), x + 3, z + 3)
+            || !hasNaturalSurfaceAccess(event.getWorld(), x, z + 3)
             || !protection.claim(event.getWorld(), x - 5, x + 5, z - 5, z + 5)) {
             return;
         }
@@ -88,7 +88,7 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
     }
 
     private void buildAccessShaft(World world, int x, int y, int z) {
-        int shaftX = x + 3;
+        int shaftX = x;
         int shaftZ = z + 3;
         int surfaceY = world.getHighestBlockYAt(shaftX, shaftZ, HeightMap.MOTION_BLOCKING);
         for (int level = y + 1; level < surfaceY; level++) {
