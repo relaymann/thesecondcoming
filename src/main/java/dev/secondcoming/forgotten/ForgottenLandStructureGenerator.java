@@ -18,10 +18,12 @@ import java.util.Random;
 public final class ForgottenLandStructureGenerator implements Listener {
     private final JavaPlugin plugin;
     private final ForgottenLandService dimension;
+    private final ForgottenLandGenerationProtection protection;
 
-    public ForgottenLandStructureGenerator(JavaPlugin plugin, ForgottenLandService dimension) {
+    public ForgottenLandStructureGenerator(JavaPlugin plugin, ForgottenLandService dimension, ForgottenLandGenerationProtection protection) {
         this.plugin = plugin;
         this.dimension = dimension;
+        this.protection = protection;
     }
 
     @EventHandler
@@ -84,7 +86,8 @@ public final class ForgottenLandStructureGenerator implements Listener {
         int surfaceY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
         int y = surfaceY + 1;
         int radius = landmark ? 6 : 5;
-        if (!isNaturalAndClear(world, x, y, z, radius, landmark ? 16 : 10)) {
+        if (!isNaturalAndClear(world, x, y, z, radius, landmark ? 16 : 10)
+            || !protection.claim(world, x - radius - 1, x + radius + 1, z - radius - 1, z + radius + 1)) {
             return;
         }
 
