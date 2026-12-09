@@ -7,6 +7,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
+import org.bukkit.block.data.type.Bed;
 import org.bukkit.block.data.type.Stairs;
 import org.bukkit.block.data.type.Wall;
 import org.bukkit.event.EventHandler;
@@ -164,7 +165,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
         world.getBlockAt(x - 1, y, z - 1).setType(Material.FURNACE, false);
         world.getBlockAt(x + 1, y, z - 1).setType(Material.CRAFTING_TABLE, false);
         world.getBlockAt(x - 1, y, z + 1).setType(Material.BARREL, false);
-        world.getBlockAt(x + 1, y, z + 1).setType(Material.WHITE_BED, false);
+        placeBed(world, x + 1, y, z + 1);
     }
 
     private void buildWatchtower(World world, int x, int y, int z, Random random, boolean landmark) {
@@ -357,8 +358,8 @@ public final class ForgottenLandStructureGenerator implements Listener {
         placeDoor(world, x, y, z + half, Material.OAK_DOOR);
         world.getBlockAt(x - 2, y, z - 2).setType(Material.BARREL, false);
         world.getBlockAt(x + 2, y, z - 2).setType(Material.CRAFTING_TABLE, false);
-        world.getBlockAt(x - 2, y + 3, z + 1).setType(Material.WHITE_BED, false);
-        world.getBlockAt(x + 2, y + 3, z + 1).setType(Material.WHITE_BED, false);
+        placeBed(world, x - 2, y + 3, z + 1);
+        placeBed(world, x + 2, y + 3, z + 1);
         world.getBlockAt(x, y + 3, z - 1).setType(Material.LANTERN, false);
     }
 
@@ -444,6 +445,16 @@ public final class ForgottenLandStructureGenerator implements Listener {
         world.getBlockAt(x - 5, y, z - 4).setType(Material.MOSSY_STONE_BRICK_WALL, false);
         world.getBlockAt(x + 5, y - 1, z + 4).setType(Material.CRACKED_STONE_BRICKS, false);
         world.getBlockAt(x + 5, y, z + 4).setType(Material.STONE_BRICK_WALL, false);
+    }
+
+    private void placeBed(World world, int x, int y, int z) {
+        Bed foot = (Bed) Material.WHITE_BED.createBlockData();
+        foot.setFacing(BlockFace.SOUTH);
+        foot.setPart(Bed.Part.FOOT);
+        world.getBlockAt(x, y, z).setBlockData(foot, false);
+        Bed head = (Bed) foot.clone();
+        head.setPart(Bed.Part.HEAD);
+        world.getBlockAt(x, y, z + 1).setBlockData(head, false);
     }
 
     private void placeDoor(World world, int x, int y, int z, Material material) {
