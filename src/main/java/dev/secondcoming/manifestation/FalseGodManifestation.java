@@ -306,7 +306,7 @@ public final class FalseGodManifestation implements Listener {
         ItemStack item = new ItemStack(material);
         LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
         if (meta != null) {
-            meta.setColor(Color.fromRGB(205, 205, 205));
+            meta.setColor(Color.WHITE);
             item.setItemMeta(meta);
         }
         return item;

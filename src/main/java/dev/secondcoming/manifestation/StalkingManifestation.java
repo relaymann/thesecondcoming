@@ -217,9 +217,9 @@ public final class StalkingManifestation implements Listener {
             return;
         }
         Color color = switch (form) {
-            case ANGEL -> Color.fromRGB(218, 218, 205);
-            case DISGUISED_DEMON -> Color.fromRGB(188, 184, 174);
-            case TRUE_DEMON -> Color.fromRGB(150, 12, 18);
+            case ANGEL -> Color.fromRGB(238, 238, 230);
+            case DISGUISED_DEMON -> Color.fromRGB(222, 220, 211);
+            case TRUE_DEMON -> Color.fromRGB(190, 10, 20);
         };
         ItemStack helmet = new ItemStack(Material.WHITE_CONCRETE);
         if (helmet.getItemMeta() != null) {
