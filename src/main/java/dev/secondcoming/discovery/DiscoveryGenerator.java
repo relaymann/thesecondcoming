@@ -1,6 +1,7 @@
 package dev.secondcoming.discovery;
 
 import dev.secondcoming.forgotten.ForgottenLandService;
+import dev.secondcoming.forgotten.ForgottenLandGenerationProtection;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -23,9 +24,11 @@ public final class DiscoveryGenerator implements Listener {
     );
 
     private final JavaPlugin plugin;
+    private final ForgottenLandGenerationProtection protection;
 
-    public DiscoveryGenerator(JavaPlugin plugin) {
+    public DiscoveryGenerator(JavaPlugin plugin, ForgottenLandGenerationProtection protection) {
         this.plugin = plugin;
+        this.protection = protection;
     }
 
     @EventHandler
@@ -95,7 +98,8 @@ public final class DiscoveryGenerator implements Listener {
             }
         }
 
-        if (maxY - minY > 2 || !isAreaClear(world, x, baseY, z)) {
+        if (maxY - minY > 2 || !isAreaClear(world, x, baseY, z)
+            || !protection.claim(world, x - 3, x + 3, z - 3, z + 3)) {
             return;
         }
 
