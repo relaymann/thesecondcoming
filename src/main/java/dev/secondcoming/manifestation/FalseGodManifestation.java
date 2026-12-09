@@ -197,7 +197,13 @@ public final class FalseGodManifestation implements Listener {
             entity.setCollidable(false);
             EntityEquipment equipment = entity.getEquipment();
             if (equipment != null) {
-                equipment.setHelmet(new ItemStack(Material.LIGHT_GRAY_CONCRETE));
+                ItemStack helmet = new ItemStack(Material.WHITE_CONCRETE);
+                if (helmet.getItemMeta() != null) {
+                    var meta = helmet.getItemMeta();
+                    meta.setItemModel(new NamespacedKey("secondcoming", "false_god_head"));
+                    helmet.setItemMeta(meta);
+                }
+                equipment.setHelmet(helmet);
                 equipment.setChestplate(whiteArmor(Material.LEATHER_CHESTPLATE));
                 equipment.setLeggings(whiteArmor(Material.LEATHER_LEGGINGS));
                 equipment.setBoots(whiteArmor(Material.LEATHER_BOOTS));

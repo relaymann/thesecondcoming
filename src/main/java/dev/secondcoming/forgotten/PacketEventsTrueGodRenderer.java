@@ -47,8 +47,7 @@ public final class PacketEventsTrueGodRenderer implements TrueGodManifestation.R
 
         PacketEvents.getAPI().getPlayerManager().sendPacket(viewer,
             new WrapperPlayServerEntityEquipment(entityId, List.of(
-                new Equipment(EquipmentSlot.HELMET, SpigotConversionUtil.fromBukkitItemStack(
-                    new ItemStack(Material.WHITE_CONCRETE))),
+                new Equipment(EquipmentSlot.HELMET, SpigotConversionUtil.fromBukkitItemStack(trueGodHead())),
                 new Equipment(EquipmentSlot.CHEST_PLATE, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_CHESTPLATE))),
                 new Equipment(EquipmentSlot.LEGGINGS, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_LEGGINGS))),
                 new Equipment(EquipmentSlot.BOOTS, SpigotConversionUtil.fromBukkitItemStack(whiteArmor(Material.LEATHER_BOOTS)))
@@ -73,6 +72,15 @@ public final class PacketEventsTrueGodRenderer implements TrueGodManifestation.R
             PacketEvents.getAPI().getPlayerManager().sendPacket(
                 viewer, new WrapperPlayServerDestroyEntities(entityId));
         }
+    }
+
+    private static ItemStack trueGodHead() {
+        ItemStack item = new ItemStack(Material.WHITE_CONCRETE);
+        if (item.getItemMeta() instanceof org.bukkit.inventory.meta.ItemMeta meta) {
+            meta.setItemModel(new org.bukkit.NamespacedKey("secondcoming", "true_god_head"));
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     private static ItemStack whiteArmor(Material material) {

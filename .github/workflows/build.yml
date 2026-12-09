@@ -41,6 +41,7 @@ jobs:
         shell: bash
         run: |
           test -s build/libs/SecondComing-0.1.0.jar
+          test -s build/distributions/SecondComing-ResourcePack.zip
           sha256sum build/libs/SecondComing-0.1.0.jar | tee build/libs/SHA256SUMS.txt
 
       - name: Upload build artifact
@@ -51,6 +52,7 @@ jobs:
           path: |
             build/libs/SecondComing-0.1.0.jar
             build/libs/SHA256SUMS.txt
+            build/distributions/SecondComing-ResourcePack.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -64,4 +66,5 @@ jobs:
           files: |
             build/libs/SecondComing-0.1.0.jar
             build/libs/SHA256SUMS.txt
+            build/distributions/SecondComing-ResourcePack.zip
           fail_on_unmatched_files: true

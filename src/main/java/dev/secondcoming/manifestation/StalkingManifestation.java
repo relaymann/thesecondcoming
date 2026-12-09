@@ -221,8 +221,18 @@ public final class StalkingManifestation implements Listener {
             case DISGUISED_DEMON -> Color.fromRGB(188, 184, 174);
             case TRUE_DEMON -> Color.fromRGB(150, 12, 18);
         };
-        Material helmet = form == Form.TRUE_DEMON ? Material.RED_CONCRETE : Material.QUARTZ_BLOCK;
-        equipment.setHelmet(new ItemStack(helmet));
+        ItemStack helmet = new ItemStack(Material.WHITE_CONCRETE);
+        if (helmet.getItemMeta() != null) {
+            var meta = helmet.getItemMeta();
+            String model = switch (form) {
+                case ANGEL -> "angel_head";
+                case DISGUISED_DEMON -> "disguised_demon_head";
+                case TRUE_DEMON -> "true_demon_head";
+            };
+            meta.setItemModel(new NamespacedKey("secondcoming", model));
+            helmet.setItemMeta(meta);
+        }
+        equipment.setHelmet(helmet);
         equipment.setChestplate(leather(Material.LEATHER_CHESTPLATE, color));
         equipment.setLeggings(leather(Material.LEATHER_LEGGINGS, color));
         equipment.setBoots(leather(Material.LEATHER_BOOTS, color));

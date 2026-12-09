@@ -30,6 +30,12 @@ java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
+val resourcePackZip by tasks.registering(Zip::class) {
+    from("resource-pack")
+    archiveFileName.set("SecondComing-ResourcePack.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+}
+
 tasks {
     compileJava {
         options.release.set(25)
@@ -52,6 +58,10 @@ tasks {
     }
 
     shadowJar {
+        dependsOn(resourcePackZip)
+        from(resourcePackZip.flatMap { it.archiveFile }) {
+            into("resource-pack")
+        }
         archiveBaseName.set("SecondComing")
         archiveVersion.set(project.version.toString())
         archiveClassifier.set("")
@@ -60,6 +70,6 @@ tasks {
     }
 
     build {
-        dependsOn(shadowJar)
+        dependsOn(shadowJar, resourcePackZip)
     }
 }
