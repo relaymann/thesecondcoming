@@ -1,12 +1,11 @@
 package dev.secondcoming.manifestation;
 
 import dev.secondcoming.SecondComingPlugin;
-import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.influence.InfluenceStage;
 import dev.secondcoming.influence.OverworldActivityRules;
+import dev.secondcoming.influence.InfluenceEngine;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.Color;
-import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -42,13 +41,15 @@ public final class StalkingManifestation implements Listener {
 
     private final SecondComingPlugin plugin;
     private final PlayerProfileStore profiles;
+    private final InfluenceEngine influenceEngine;
     private final NamespacedKey lastStalkingKey;
     private final Map<UUID, StalkingEncounter> encounters = new HashMap<>();
     private BukkitTask attemptTask;
 
-    public StalkingManifestation(SecondComingPlugin plugin, PlayerProfileStore profiles) {
+    public StalkingManifestation(SecondComingPlugin plugin, PlayerProfileStore profiles, InfluenceEngine influenceEngine) {
         this.plugin = plugin;
         this.profiles = profiles;
+        this.influenceEngine = influenceEngine;
         this.lastStalkingKey = new NamespacedKey(plugin, "last_stalking_encounter");
     }
 
@@ -82,7 +83,8 @@ public final class StalkingManifestation implements Listener {
             "manifestations.stalking.chance-per-check", 0.0006));
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
-            if (encounters.containsKey(player.getUniqueId()) || !eligible(player)) {
+            if (OverworldManifestationSlots.activeTargetCount() >= 2
+                || encounters.containsKey(player.getUniqueId()) || !eligible(player)) {
                 continue;
             }
             long last = player.getPersistentDataContainer().getOrDefault(
@@ -99,10 +101,8 @@ public final class StalkingManifestation implements Listener {
     }
 
     private boolean eligible(Player player) {
-        if (!player.isOnline() || player.isDead() || player.isSleeping()
-            || player.getGameMode() != GameMode.SURVIVAL
-            || player.getWorld().getEnvironment() != World.Environment.NORMAL
-            || player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)
+        if (!player.isOnline() || !influenceEngine.isEligible(player)
+            || !influenceEngine.hasRecentActivity(player)
             || OverworldActivityRules.classify(player, activityRadius())
                 != OverworldActivityRules.Activity.ISOLATED) {
             return false;
@@ -134,6 +134,10 @@ public final class StalkingManifestation implements Listener {
             stand.setCollidable(false);
             equip(stand, form);
         });
+        if (!OverworldManifestationSlots.acquire(viewer.getUniqueId())) {
+            figure.remove();
+            return;
+        }
         for (Player other : location.getWorld().getPlayers()) {
             if (!other.equals(viewer)) {
                 other.hideEntity(plugin, figure);
@@ -161,24 +165,42 @@ public final class StalkingManifestation implements Listener {
     private Location findInitialLocation(Player viewer) {
         Location origin = viewer.getLocation();
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        double distance = random.nextDouble(22.0, 34.0);
-        double yaw = Math.toRadians(origin.getYaw() + random.nextDouble(-32.0, 32.0));
-        int x = (int) Math.floor(origin.getX() - Math.sin(yaw) * distance);
-        int z = (int) Math.floor(origin.getZ() + Math.cos(yaw) * distance);
         World world = viewer.getWorld();
-        if (!world.isChunkLoaded(x >> 4, z >> 4)) {
-            return null;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            double distance = random.nextDouble(22.0, 34.0);
+            double yaw = Math.toRadians(origin.getYaw() + random.nextDouble(-32.0, 32.0));
+            int x = (int) Math.floor(origin.getX() - Math.sin(yaw) * distance);
+            int z = (int) Math.floor(origin.getZ() + Math.cos(yaw) * distance);
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                continue;
+            }
+            Location location = findGroundedLocation(world, x, z, origin.getBlockY());
+            if (location == null) {
+                continue;
+            }
+            location.setDirection(origin.toVector().subtract(location.toVector()));
+            if (viewer.hasLineOfSight(location)) {
+                return location;
+            }
         }
-        int y = world.getHighestBlockYAt(x, z);
-        if (y <= world.getMinHeight() || y + 3 >= world.getMaxHeight()) {
-            return null;
+        return null;
+    }
+
+    private Location findGroundedLocation(World world, int x, int z, int aroundY) {
+        for (int offset = 0; offset <= 5; offset++) {
+            int[] candidates = offset == 0 ? new int[]{aroundY} : new int[]{aroundY + offset, aroundY - offset};
+            for (int y : candidates) {
+                if (y <= world.getMinHeight() || y + 3 >= world.getMaxHeight()) {
+                    continue;
+                }
+                Location candidate = new Location(world, x + 0.5, y, z + 0.5);
+                if (clear(candidate)
+                    && candidate.clone().subtract(0.0, 1.0, 0.0).getBlock().getType().isSolid()) {
+                    return candidate;
+                }
+            }
         }
-        Location location = new Location(world, x + 0.5, y + 1.0, z + 0.5);
-        if (!clear(location)) {
-            return null;
-        }
-        location.setDirection(origin.toVector().subtract(location.toVector()));
-        return viewer.hasLineOfSight(location) ? location : null;
+        return null;
     }
 
     private boolean clear(Location location) {
@@ -281,8 +303,7 @@ public final class StalkingManifestation implements Listener {
             if (!viewer.isOnline() || viewer.isDead() || !figure.isValid()
                 || viewer.getWorld() != figure.getWorld()
                 || System.currentTimeMillis() >= expiresAt
-                || OverworldActivityRules.classify(viewer, activityRadius())
-                    == OverworldActivityRules.Activity.POPULATED) {
+                || !eligible(viewer)) {
                 stop();
                 return;
             }
@@ -299,6 +320,11 @@ public final class StalkingManifestation implements Listener {
                 return;
             }
 
+            for (Player other : figure.getWorld().getPlayers()) {
+                if (!other.equals(viewer)) {
+                    other.hideEntity(plugin, figure);
+                }
+            }
             ticks += 10;
             if (ticks >= 50) {
                 ticks = 0;
@@ -333,12 +359,8 @@ public final class StalkingManifestation implements Listener {
             if (!world.isChunkLoaded(x >> 4, z >> 4)) {
                 return;
             }
-            int y = world.getHighestBlockYAt(x, z);
-            if (y <= world.getMinHeight() || y + 3 >= world.getMaxHeight()) {
-                return;
-            }
-            Location next = new Location(world, x + 0.5, y + 1.0, z + 0.5);
-            if (!clear(next) || viewer.getLocation().distanceSquared(next) < 225.0) {
+            Location next = findGroundedLocation(world, x, z, viewer.getLocation().getBlockY());
+            if (next == null || viewer.getLocation().distanceSquared(next) < 225.0) {
                 return;
             }
             next.setDirection(viewer.getLocation().toVector().subtract(next.toVector()));
@@ -353,6 +375,7 @@ public final class StalkingManifestation implements Listener {
             if (figure.isValid()) {
                 figure.remove();
             }
+            OverworldManifestationSlots.release(viewer.getUniqueId());
             encounters.remove(viewer.getUniqueId(), this);
         }
     }
