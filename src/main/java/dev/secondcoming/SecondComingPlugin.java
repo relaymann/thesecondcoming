@@ -14,6 +14,7 @@ import dev.secondcoming.forgotten.ForgottenLandUndergroundGenerator;
 import dev.secondcoming.forgotten.TrueGodManifestation;
 import dev.secondcoming.influence.InfluenceEngine;
 import dev.secondcoming.manifestation.FalseGodManifestation;
+import dev.secondcoming.manifestation.StalkingManifestation;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -26,6 +27,7 @@ public final class SecondComingPlugin extends JavaPlugin {
     private TrueGodManifestation trueGodManifestation;
     private InfluenceEngine influenceEngine;
     private FalseGodManifestation falseGodManifestation;
+    private StalkingManifestation stalkingManifestation;
 
     @Override
     public void onEnable() {
@@ -82,12 +84,18 @@ public final class SecondComingPlugin extends JavaPlugin {
         falseGodManifestation = new FalseGodManifestation(this, profileStore);
         falseGodManifestation.start();
 
+        stalkingManifestation = new StalkingManifestation(this, profileStore);
+        stalkingManifestation.start();
+
         long saveTicks = Math.max(1L, getConfig().getLong("storage.save-interval-minutes", 5L)) * 1200L;
         getServer().getScheduler().runTaskTimer(this, profileStore::save, saveTicks, saveTicks);
     }
 
     @Override
     public void onDisable() {
+        if (stalkingManifestation != null) {
+            stalkingManifestation.stop();
+        }
         if (falseGodManifestation != null) {
             falseGodManifestation.stop();
         }
