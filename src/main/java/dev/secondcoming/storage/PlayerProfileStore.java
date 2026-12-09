@@ -4,9 +4,11 @@ import dev.secondcoming.SecondComingPlugin;
 import dev.secondcoming.influence.InfluenceStage;
 import dev.secondcoming.influence.PlayerProfile;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -125,7 +127,12 @@ public final class PlayerProfileStore {
         connection.setAutoCommit(false);
         try {
             if (legacyFile.isFile()) {
-                YamlConfiguration data = YamlConfiguration.loadConfiguration(legacyFile);
+                YamlConfiguration data = new YamlConfiguration();
+                try {
+                    data.load(legacyFile);
+                } catch (IOException | InvalidConfigurationException exception) {
+                    throw new SQLException("Could not read legacy player profiles.", exception);
+                }
                 ConfigurationSection players = data.getConfigurationSection("players");
                 if (players != null) {
                     String sql = """
