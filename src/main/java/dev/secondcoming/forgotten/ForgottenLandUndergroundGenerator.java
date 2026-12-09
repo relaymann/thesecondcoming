@@ -1,6 +1,9 @@
 package dev.secondcoming.forgotten;
 
 import org.bukkit.Material;
+import org.bukkit.HeightMap;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Directional;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -49,6 +52,7 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
         int z = (chunkZ << 4) + 8;
         int y = 20 + random.nextInt(17);
         if (!isNatural(event.getWorld(), x, y, z)
+            || !hasNaturalSurfaceAccess(event.getWorld(), x + 3, z + 3)
             || !protection.claim(event.getWorld(), x - 5, x + 5, z - 5, z + 5)) {
             return;
         }
@@ -58,6 +62,50 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
             case 1 -> buildLibrary(event.getWorld(), x, y, z);
             case 2 -> buildPrison(event.getWorld(), x, y, z);
             default -> buildSealedChamber(event.getWorld(), x, y, z);
+        }
+        buildAccessShaft(event.getWorld(), x, y, z);
+    }
+
+    private boolean hasNaturalSurfaceAccess(World world, int x, int z) {
+        int surfaceY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (world.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING) != surfaceY) {
+                    return false;
+                }
+                Material ground = world.getBlockAt(x + dx, surfaceY, z + dz).getType();
+                if (ground != Material.GRASS_BLOCK && ground != Material.DIRT) {
+                    return false;
+                }
+                if (!world.getBlockAt(x + dx, surfaceY + 1, z + dz).getType().isAir()
+                    || !world.getBlockAt(x + dx, surfaceY + 2, z + dz).getType().isAir()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private void buildAccessShaft(World world, int x, int y, int z) {
+        int shaftX = x + 3;
+        int shaftZ = z + 3;
+        int surfaceY = world.getHighestBlockYAt(shaftX, shaftZ, HeightMap.MOTION_BLOCKING);
+        for (int level = y + 1; level < surfaceY; level++) {
+            world.getBlockAt(shaftX, level, shaftZ).setType(Material.LADDER, false);
+            world.getBlockAt(shaftX + 1, level, shaftZ).setType(Material.STONE_BRICKS, false);
+            BlockData ladderData = world.getBlockAt(shaftX, level, shaftZ).getBlockData();
+            if (ladderData instanceof Directional directional) {
+                directional.setFacing(BlockFace.WEST);
+                world.getBlockAt(shaftX, level, shaftZ).setBlockData(ladderData, false);
+            }
+        }
+        world.getBlockAt(shaftX, surfaceY, shaftZ).setType(Material.AIR, false);
+        Material[] rim = {Material.MOSSY_STONE_BRICKS, Material.CRACKED_STONE_BRICKS, Material.STONE_BRICKS};
+        int[][] offsets = {{-1,-1},{0,-1},{1,-1},{-1,0},{1,0},{-1,1},{0,1},{1,1}};
+        Random random = new Random(mix(world.getSeed(), shaftX, shaftZ, 0x3C6EF372L));
+        for (int[] offset : offsets) {
+            world.getBlockAt(shaftX + offset[0], surfaceY, shaftZ + offset[1])
+                .setType(rim[random.nextInt(rim.length)], false);
         }
     }
 
@@ -92,13 +140,15 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
     private void buildCatacomb(World world, int x, int y, int z) {
         shell(world, x, y, z, Material.POLISHED_ANDESITE, Material.MOSSY_STONE_BRICKS, Material.STONE_BRICKS);
         for (int side : new int[]{-4, 4}) {
+            int backWallX = x + side + (side < 0 ? -1 : 1);
             for (int offset : new int[]{-3, 0, 3}) {
-                fill(world, x + side - 1, y + 1, z + offset - 1,
-                    x + side + 1, y + 2, z + offset + 1, Material.AIR);
-                fill(world, x + side - 1, y + 1, z + offset - 1,
-                    x + side + 1, y + 2, z + offset + 1, Material.MOSSY_STONE_BRICKS);
-                fill(world, x + side - 1, y + 2, z + offset - 1,
-                    x + side + 1, y + 2, z + offset + 1, Material.CHISELED_STONE_BRICKS);
+                for (int level = 1; level <= 3; level++) {
+                    set(world, x + side, y + level, z + offset - 1, Material.MOSSY_STONE_BRICKS);
+                    set(world, x + side, y + level, z + offset + 1, Material.MOSSY_STONE_BRICKS);
+                }
+                fill(world, x + side, y + 1, z + offset, x + side, y + 2, z + offset, Material.AIR);
+                set(world, backWallX, y + 1, z + offset, Material.CHISELED_STONE_BRICKS);
+                set(world, backWallX, y + 2, z + offset, Material.CHISELED_STONE_BRICKS);
             }
         }
         fill(world, x - 1, y + 1, z - 4, x + 1, y + 3, z + 4, Material.AIR);
@@ -129,8 +179,8 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
                 set(world, x + side, y + 3, z + offset, Material.IRON_BARS);
             }
         }
-        set(world, x - 4, y + 1, z, Material.IRON_DOOR);
-        set(world, x + 4, y + 1, z, Material.IRON_DOOR);
+        placeDoor(world, x - 4, y + 1, z);
+        placeDoor(world, x + 4, y + 1, z);
         set(world, x, y + 4, z, Material.SOUL_LANTERN);
     }
 
@@ -144,6 +194,17 @@ public final class ForgottenLandUndergroundGenerator implements Listener {
         for (int side : new int[]{-4, 4}) {
             set(world, x + side, y + 1, z, Material.SOUL_LANTERN);
         }
+    }
+
+    private void placeDoor(World world, int x, int y, int z) {
+        org.bukkit.block.data.type.Door lower =
+            (org.bukkit.block.data.type.Door) Material.IRON_DOOR.createBlockData();
+        lower.setHalf(org.bukkit.block.data.Bisected.Half.BOTTOM);
+        world.getBlockAt(x, y, z).setBlockData(lower, false);
+        org.bukkit.block.data.type.Door upper =
+            (org.bukkit.block.data.type.Door) lower.clone();
+        upper.setHalf(org.bukkit.block.data.Bisected.Half.TOP);
+        world.getBlockAt(x, y + 1, z).setBlockData(upper, false);
     }
 
     private void fill(World world, int minX, int minY, int minZ,
