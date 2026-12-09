@@ -173,15 +173,14 @@ public final class FalseGodManifestation implements Listener {
             return;
         }
 
-        int groundY = world.getHighestBlockYAt(x, z);
-        if (groundY <= world.getMinHeight() || groundY + 3 >= world.getMaxHeight()) {
-            return;
-        }
-
-        Location location = new Location(world, x + 0.5, groundY + 1.0, z + 0.5);
-        if (!location.getBlock().isPassable()
-            || !location.clone().add(0.0, 1.0, 0.0).getBlock().isPassable()
-            || !location.clone().add(0.0, 2.0, 0.0).getBlock().isPassable()) {
+        int playerY = origin.getBlockY();
+        int undergroundY = plugin.getConfig().getInt("progression.underground-y", 48);
+        int maximumLight = plugin.getConfig().getInt("progression.maximum-underground-light", 2);
+        boolean underground = playerY <= undergroundY && origin.getBlock().getLightLevel() <= maximumLight;
+        Location location = underground
+            ? findUndergroundLocation(world, x, z, playerY)
+            : findSurfaceLocation(world, x, z);
+        if (location == null) {
             return;
         }
 
@@ -261,6 +260,40 @@ public final class FalseGodManifestation implements Listener {
             }
         }, 0L, 2L);
         particleTasks.put(id, particleTask);
+    }
+
+    private Location findSurfaceLocation(World world, int x, int z) {
+        int groundY = world.getHighestBlockYAt(x, z);
+        if (groundY <= world.getMinHeight() || groundY + 3 >= world.getMaxHeight()) {
+            return null;
+        }
+        Location location = new Location(world, x + 0.5, groundY + 1.0, z + 0.5);
+        return hasClearance(location) ? location : null;
+    }
+
+    private Location findUndergroundLocation(World world, int x, int z, int aroundY) {
+        for (int offset = 0; offset <= 8; offset++) {
+            int[] candidates = offset == 0
+                ? new int[]{aroundY}
+                : new int[]{aroundY + offset, aroundY - offset};
+            for (int y : candidates) {
+                if (y <= world.getMinHeight() || y + 3 >= world.getMaxHeight()) {
+                    continue;
+                }
+                Location candidate = new Location(world, x + 0.5, y, z + 0.5);
+                if (hasClearance(candidate)
+                    && candidate.clone().subtract(0.0, 1.0, 0.0).getBlock().getType().isSolid()) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean hasClearance(Location location) {
+        return location.getBlock().isPassable()
+            && location.clone().add(0.0, 1.0, 0.0).getBlock().isPassable()
+            && location.clone().add(0.0, 2.0, 0.0).getBlock().isPassable();
     }
 
     private ItemStack whiteArmor(Material material) {
