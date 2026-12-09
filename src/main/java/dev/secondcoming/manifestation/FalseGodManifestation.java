@@ -19,6 +19,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
@@ -29,6 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class FalseGodManifestation implements Listener {
     private final SecondComingPlugin plugin;
     private final PlayerProfileStore profiles;
+    private final NamespacedKey lastAppearanceKey;
     private final Map<UUID, Long> lastAppearances = new HashMap<>();
     private final Map<UUID, ArmorStand> apparitions = new HashMap<>();
     private final Map<UUID, BukkitTask> particleTasks = new HashMap<>();
@@ -37,6 +40,7 @@ public final class FalseGodManifestation implements Listener {
     public FalseGodManifestation(SecondComingPlugin plugin, PlayerProfileStore profiles) {
         this.plugin = plugin;
         this.profiles = profiles;
+        this.lastAppearanceKey = new NamespacedKey(plugin, "false_god_last_appearance");
     }
 
     public void start() {
@@ -83,7 +87,11 @@ public final class FalseGodManifestation implements Listener {
                     != OverworldActivityRules.Activity.ISOLATED) {
                 continue;
             }
-            if (now - lastAppearances.getOrDefault(player.getUniqueId(), 0L) < cooldown) {
+            long lastAppearance = Math.max(
+                lastAppearances.getOrDefault(player.getUniqueId(), 0L),
+                player.getPersistentDataContainer().getOrDefault(lastAppearanceKey, PersistentDataType.LONG, 0L)
+            );
+            if (now - lastAppearance < cooldown) {
                 continue;
             }
             double distanceMultiplier = OverworldActivityRules.isolationMultiplier(player, activityRadius());
@@ -206,7 +214,9 @@ public final class FalseGodManifestation implements Listener {
 
         UUID id = viewer.getUniqueId();
         apparitions.put(id, stand);
-        lastAppearances.put(id, System.currentTimeMillis());
+        long appearanceTime = System.currentTimeMillis();
+        lastAppearances.put(id, appearanceTime);
+        viewer.getPersistentDataContainer().set(lastAppearanceKey, PersistentDataType.LONG, appearanceTime);
 
         int lifetime = (int) Math.max(20L,
             plugin.getConfig().getLong("manifestations.false-god.duration-ticks", 60L));
