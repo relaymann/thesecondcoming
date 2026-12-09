@@ -76,7 +76,7 @@ public final class InfluenceEngine implements Listener {
             if (profile.getStage() == InfluenceStage.FALLEN_ANGEL) {
                 if (player.getWorld().getEnvironment() == org.bukkit.World.Environment.NORMAL) {
                     double activityMultiplier = activityMultiplier(player);
-                    if (player.getGameMode() == GameMode.SURVIVAL && !player.isDead()
+                    if (player.getGameMode() == GameMode.SURVIVAL && isEligible(player)
                         && hasRecentActivity(player) && activityMultiplier > 0.0) {
                         considerMemoryEcho(player, profile, activityMultiplier);
                         considerHost(player, profile, activityMultiplier);
@@ -301,7 +301,18 @@ public final class InfluenceEngine implements Listener {
             "minecraft:block.note_block.bell"
         };
         String echo = echoes[ThreadLocalRandom.current().nextInt(echoes.length)];
-        player.playSound(player.getLocation(), echo, SoundCategory.AMBIENT, volume, pitch);
+        Location origin = player.getLocation();
+        double angle = ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
+        double distance = ThreadLocalRandom.current().nextDouble(4.0, 9.0);
+        Location soundLocation = origin.clone().add(
+            Math.cos(angle) * distance, ThreadLocalRandom.current().nextDouble(-1.0, 2.0),
+            Math.sin(angle) * distance
+        );
+        if (!soundLocation.getWorld().isChunkLoaded(
+            soundLocation.getBlockX() >> 4, soundLocation.getBlockZ() >> 4)) {
+            soundLocation = origin;
+        }
+        player.playSound(soundLocation, echo, SoundCategory.AMBIENT, volume, pitch);
         profile.markAnomaly();
     }
 
@@ -319,9 +330,10 @@ public final class InfluenceEngine implements Listener {
         double chance = clampChance(
             plugin.getConfig().getDouble("fallen-angels.host-seeking.chance-per-evaluation", 0.00025)
                 * spawnChanceMultiplier() * activityMultiplier);
-        if (ThreadLocalRandom.current().nextDouble() >= chance) {
+        if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= chance) {
             return;
         }
+        sourceProfile.markHostAttempt();
 
         double radius = Math.max(1.0,
             plugin.getConfig().getDouble("fallen-angels.host-seeking.radius", 5.0));
@@ -332,7 +344,11 @@ public final class InfluenceEngine implements Listener {
         for (Player candidate : fallenAngel.getWorld().getPlayers()) {
             if (candidate.equals(fallenAngel)
                 || candidate.isDead()
-                || candidate.getGameMode() != GameMode.SURVIVAL) {
+                || candidate.isSleeping()
+                || candidate.getGameMode() != GameMode.SURVIVAL
+                || !candidate.getWorld().equals(fallenAngel.getWorld())
+                || !isEligible(candidate)
+                || !hasRecentActivity(candidate)) {
                 continue;
             }
 
@@ -355,7 +371,6 @@ public final class InfluenceEngine implements Listener {
         double exposure = Math.max(0.1,
             plugin.getConfig().getDouble("fallen-angels.host-seeking.exposure-minutes", 1.0));
         profiles.get(host.getUniqueId()).addExposure(exposure);
-        sourceProfile.markHostAttempt();
     }
 
     private double spawnChanceMultiplier() {
