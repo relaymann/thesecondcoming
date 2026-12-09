@@ -41,6 +41,10 @@ public final class InfluenceEngine implements Listener {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
+            PlayerProfile profile = profiles.get(player.getUniqueId());
+            if (profile.getStage() == InfluenceStage.DEATH) {
+                profile.setStage(InfluenceStage.FALLEN_ANGEL);
+            }
             lastMeaningfulMovement.put(player.getUniqueId(), System.currentTimeMillis());
             scheduleTransformation(player);
         }
