@@ -217,6 +217,7 @@ public final class FalseGodManifestation implements Listener {
         long appearanceTime = System.currentTimeMillis();
         lastAppearances.put(id, appearanceTime);
         viewer.getPersistentDataContainer().set(lastAppearanceKey, PersistentDataType.LONG, appearanceTime);
+        profiles.get(id).markAnomaly();
 
         int lifetime = (int) Math.max(20L,
             plugin.getConfig().getLong("manifestations.false-god.duration-ticks", 60L));
