@@ -1,9 +1,12 @@
+overworld-activity:
+  radius: 80
+
 progression:
   enabled: true
   evaluation-interval-seconds: 60
   activity-window-seconds: 300
   minimum-distance-from-spawn: 128
-  isolation-radius: 48
+  isolation-radius: 80
   underground-y: 48
   maximum-underground-light: 2
   exposure:
