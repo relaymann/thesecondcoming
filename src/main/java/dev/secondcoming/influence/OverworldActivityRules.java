@@ -14,19 +14,31 @@ public final class OverworldActivityRules {
     }
 
     public static Activity classify(Player player, double radius) {
-        int nearbyPlayers = 0;
-        for (Player other : player.getWorld().getPlayers()) {
-            if (other.equals(player) || other.isDead() || other.getGameMode() == GameMode.SPECTATOR) {
-                continue;
+        java.util.List<Player> group = new java.util.ArrayList<>();
+        java.util.Set<java.util.UUID> visited = new java.util.HashSet<>();
+        java.util.ArrayDeque<Player> pending = new java.util.ArrayDeque<>();
+        pending.add(player);
+        visited.add(player.getUniqueId());
+
+        while (!pending.isEmpty()) {
+            Player current = pending.removeFirst();
+            group.add(current);
+            if (group.size() >= 3) {
+                return Activity.POPULATED;
             }
-            if (other.getLocation().distanceSquared(player.getLocation()) <= radius * radius) {
-                nearbyPlayers++;
-                if (nearbyPlayers >= 2) {
-                    return Activity.POPULATED;
+            for (Player candidate : current.getWorld().getPlayers()) {
+                if (candidate.isDead() || candidate.getGameMode() == GameMode.SPECTATOR
+                    || visited.contains(candidate.getUniqueId())) {
+                    continue;
+                }
+                if (candidate.getLocation().distanceSquared(current.getLocation()) <= radius * radius) {
+                    visited.add(candidate.getUniqueId());
+                    pending.addLast(candidate);
                 }
             }
         }
-        return nearbyPlayers == 1 ? Activity.PAIR : Activity.ISOLATED;
+
+        return group.size() == 2 ? Activity.PAIR : Activity.ISOLATED;
     }
 
     public static double isolationMultiplier(Player player, double radius) {
