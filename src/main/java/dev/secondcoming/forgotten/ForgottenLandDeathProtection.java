@@ -26,11 +26,15 @@ public final class ForgottenLandDeathProtection implements Listener {
             return;
         }
 
-        store.saveDeath(player);
         event.setKeepInventory(true);
         event.setKeepLevel(true);
         event.setDroppedExp(0);
         event.getDrops().clear();
+        try {
+            store.saveDeath(player);
+        } catch (RuntimeException exception) {
+            plugin.getLogger().severe("Could not persist a Forgotten Land death snapshot: " + exception.getMessage());
+        }
     }
 
     @EventHandler
