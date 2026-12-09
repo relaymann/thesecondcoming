@@ -151,8 +151,12 @@ public final class PlayerProfileStore {
                             }
 
                             String path = "players." + key;
+                            double exposure = data.getDouble(path + ".exposure", 0.0);
+                            if (!Double.isFinite(exposure) || exposure < 0.0) {
+                                exposure = 0.0;
+                            }
                             statement.setString(1, uuid.toString());
-                            statement.setDouble(2, Math.max(0.0, data.getDouble(path + ".exposure", 0.0)));
+                            statement.setDouble(2, exposure);
                             statement.setString(3, parseStage(data.getString(
                                 path + ".stage", InfluenceStage.UNTOUCHED.name())).name());
                             statement.setLong(4, Math.max(0L, data.getLong(path + ".last-anomaly", 0L)));
