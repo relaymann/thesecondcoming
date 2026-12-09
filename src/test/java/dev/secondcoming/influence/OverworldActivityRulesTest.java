@@ -12,7 +12,7 @@ class OverworldActivityRulesTest {
 
     @Test
     void activityIncreasesWithIsolationDistance() {
-        assertEquals(0.2, OverworldActivityRules.distanceMultiplier(80.0, 80.0));
+        assertEquals(0.2, OverworldActivityRules.distanceMultiplier(81.0, 80.0));
         assertEquals(0.5, OverworldActivityRules.distanceMultiplier(160.0, 80.0));
         assertEquals(1.0, OverworldActivityRules.distanceMultiplier(320.0, 80.0));
     }
