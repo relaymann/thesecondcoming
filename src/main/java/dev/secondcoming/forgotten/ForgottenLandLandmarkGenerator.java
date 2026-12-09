@@ -7,6 +7,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
+import org.bukkit.block.data.type.Bed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -307,7 +308,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         set(world, x - 4, y + 1, z - 4, Material.CRAFTING_TABLE);
         set(world, x + 4, y + 1, z - 4, Material.FURNACE);
         set(world, x - 4, y + 1, z + 4, Material.BARREL);
-        set(world, x + 4, y + 1, z + 4, Material.WHITE_BED);
+        placeBed(world, x + 4, y + 1, z + 4);
         set(world, x, y + 4, z, Material.LANTERN);
     }
 
@@ -362,6 +363,16 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         set(world, x, y + 1, z, Material.WATER_CAULDRON);
     }
 
+    private void placeBed(World world, int x, int y, int z) {
+        Bed foot = (Bed) Material.WHITE_BED.createBlockData();
+        foot.setFacing(BlockFace.SOUTH);
+        foot.setPart(Bed.Part.FOOT);
+        world.getBlockAt(x, y, z).setBlockData(foot, false);
+        Bed head = (Bed) foot.clone();
+        head.setPart(Bed.Part.HEAD);
+        world.getBlockAt(x, y, z + 1).setBlockData(head, false);
+    }
+
     private void buildTower(World world, int x, int y, int z, int radius, int height) {
         for (int level = 1; level <= height; level++) {
             for (int dx = -radius; dx <= radius; dx++) {
@@ -411,7 +422,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         set(world, x, y + 1, z + halfDepth, Material.AIR);
         set(world, x - 1, y, z - 1, Material.BARREL);
         set(world, x + 1, y, z - 1, Material.CRAFTING_TABLE);
-        set(world, x, y, z + 1, Material.WHITE_BED);
+        placeBed(world, x, y, z + 1);
     }
 
     private void pillar(World world, int x, int y, int z, int height, Material material) {
