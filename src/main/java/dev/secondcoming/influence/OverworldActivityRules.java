@@ -55,7 +55,13 @@ public final class OverworldActivityRules {
             return 1.0;
         }
 
-        double nearestDistance = Math.sqrt(nearestDistanceSquared);
+        return distanceMultiplier(Math.sqrt(nearestDistanceSquared), radius);
+    }
+
+    static double distanceMultiplier(double nearestDistance, double radius) {
+        if (!Double.isFinite(nearestDistance) || !Double.isFinite(radius) || radius <= 0.0) {
+            return 0.0;
+        }
         if (nearestDistance < radius) {
             return 0.0;
         }
