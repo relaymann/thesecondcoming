@@ -85,7 +85,7 @@ public final class FalseGodManifestation implements Listener {
             "manifestations.false-god.chance-per-check", 0.0015));
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
-            if (apparitions.size() >= 2) {
+            if (apparitions.size() >= 2 || OverworldManifestationSlots.activeTargetCount() >= 2) {
                 break;
             }
             if (!isEligible(player) || apparitions.containsKey(player.getUniqueId())
@@ -244,6 +244,11 @@ public final class FalseGodManifestation implements Listener {
                     return;
                 }
 
+                for (Player other : world.getPlayers()) {
+                    if (!other.equals(viewer)) {
+                        other.hideEntity(plugin, stand);
+                    }
+                }
                 Location head = stand.getLocation().add(0.0, 1.72, 0.0);
                 double facing = Math.toRadians(stand.getLocation().getYaw());
                 double forwardX = -Math.sin(facing) * 0.19;
