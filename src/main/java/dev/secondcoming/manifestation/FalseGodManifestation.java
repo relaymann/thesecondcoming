@@ -70,6 +70,9 @@ public final class FalseGodManifestation {
             "manifestations.false-god.chance-per-check", 0.0015));
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (apparitions.size() >= 2) {
+                break;
+            }
             if (!isEligible(player) || apparitions.containsKey(player.getUniqueId())
                 || OverworldActivityRules.classify(player, activityRadius())
                     != OverworldActivityRules.Activity.ISOLATED) {
