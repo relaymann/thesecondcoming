@@ -117,6 +117,9 @@ public final class StalkingManifestation implements Listener {
     }
 
     private void begin(Player viewer) {
+        if (!eligible(viewer)) {
+            return;
+        }
         Location location = findInitialLocation(viewer);
         if (location == null) {
             return;
@@ -330,7 +333,8 @@ public final class StalkingManifestation implements Listener {
                 ticks = 0;
                 repositionBehindViewer();
             }
-            if (form != Form.ANGEL && ThreadLocalRandom.current().nextInt(4) == 0) {
+            if (form == Form.TRUE_DEMON
+                || (form == Form.DISGUISED_DEMON && ThreadLocalRandom.current().nextInt(4) == 0)) {
                 Location eyes = figure.getLocation().add(0.0, 1.68, 0.0);
                 double yaw = Math.toRadians(figure.getLocation().getYaw());
                 double frontX = -Math.sin(yaw) * 0.14;
