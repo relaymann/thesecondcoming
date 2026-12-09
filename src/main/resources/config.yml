@@ -76,7 +76,6 @@ manifestations:
     check-interval-seconds: 90
     chance-per-check: 0.0006
     cooldown-minutes: 240
-    maximum-active-players: 2
 
 forgotten-land:
   enabled: true
