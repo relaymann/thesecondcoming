@@ -60,8 +60,8 @@ public final class ForgottenLandStructureGenerator implements Listener {
                 int anchorX = rx * regionSize + region.nextInt(regionSize);
                 int anchorZ = rz * regionSize + region.nextInt(regionSize);
                 if (region.nextDouble() < plugin.getConfig().getDouble("forgotten-land.structures.landmarks.region-chance", 0.52)
-                    && Math.abs(chunkX - anchorX) <= 1
-                    && Math.abs(chunkZ - anchorZ) <= 1) {
+                    && Math.abs(chunkX - anchorX) <= 2
+                    && Math.abs(chunkZ - anchorZ) <= 2) {
                     return true;
                 }
             }
