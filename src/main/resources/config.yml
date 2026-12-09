@@ -71,6 +71,11 @@ manifestations:
     minimum-distance: 72
     maximum-distance: 96
     duration-ticks: 40
+  stalking:
+    enabled: true
+    check-interval-seconds: 90
+    chance-per-check: 0.0006
+    cooldown-minutes: 240
 
 forgotten-land:
   enabled: true
