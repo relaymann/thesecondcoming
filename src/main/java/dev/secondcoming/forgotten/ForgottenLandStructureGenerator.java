@@ -253,6 +253,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
         }
         fill(world, barnX - 4, y + 3, barnZ - 3, barnX + 4, y + 3, barnZ + 3, Material.SPRUCE_STAIRS);
         world.getBlockAt(barnX, y, barnZ + 2).setType(Material.AIR, false);
+        world.getBlockAt(barnX, y + 1, barnZ + 2).setType(Material.AIR, false);
     }
 
     private void buildCourtyard(World world, int x, int y, int z, Random random) {
