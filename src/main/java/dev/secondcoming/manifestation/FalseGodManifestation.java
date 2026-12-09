@@ -62,6 +62,9 @@ public final class FalseGodManifestation implements Listener {
             task.cancel();
         }
         particleTasks.clear();
+        for (UUID id : apparitions.keySet()) {
+            OverworldManifestationSlots.release(id);
+        }
         for (ArmorStand stand : apparitions.values()) {
             if (stand.isValid()) {
                 stand.remove();
@@ -213,6 +216,10 @@ public final class FalseGodManifestation implements Listener {
         }
 
         UUID id = viewer.getUniqueId();
+        if (!OverworldManifestationSlots.acquire(id)) {
+            stand.remove();
+            return;
+        }
         apparitions.put(id, stand);
         long appearanceTime = System.currentTimeMillis();
         lastAppearances.put(id, appearanceTime);
@@ -266,6 +273,9 @@ public final class FalseGodManifestation implements Listener {
             task.cancel();
         }
         ArmorStand stand = apparitions.remove(id);
+        if (stand != null) {
+            OverworldManifestationSlots.release(id);
+        }
         if (stand != null && stand.isValid()) {
             stand.remove();
         }
