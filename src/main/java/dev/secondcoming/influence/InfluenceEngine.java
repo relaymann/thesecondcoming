@@ -107,7 +107,7 @@ public final class InfluenceEngine implements Listener {
         }
     }
 
-    private boolean isEligible(Player player) {
+    public boolean isEligible(Player player) {
         if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)) {
             return false;
         }
@@ -221,7 +221,7 @@ public final class InfluenceEngine implements Listener {
         lastMeaningfulMovement.remove(event.getPlayer().getUniqueId());
     }
 
-    private boolean hasRecentActivity(Player player) {
+    public boolean hasRecentActivity(Player player) {
         long activityWindow = Math.max(30L, plugin.getConfig().getLong("progression.activity-window-seconds", 300L)) * 1000L;
         long lastMoved = lastMeaningfulMovement.getOrDefault(player.getUniqueId(), 0L);
         return System.currentTimeMillis() - lastMoved <= activityWindow;
