@@ -3,6 +3,7 @@ package dev.secondcoming.manifestation;
 import dev.secondcoming.SecondComingPlugin;
 import dev.secondcoming.influence.InfluenceStage;
 import dev.secondcoming.influence.OverworldActivityRules;
+import dev.secondcoming.influence.InfluenceEngine;
 import dev.secondcoming.forgotten.ForgottenLandService;
 import dev.secondcoming.storage.PlayerProfileStore;
 import org.bukkit.Color;
@@ -31,15 +32,17 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class FalseGodManifestation implements Listener {
     private final SecondComingPlugin plugin;
     private final PlayerProfileStore profiles;
+    private final InfluenceEngine influenceEngine;
     private final NamespacedKey lastAppearanceKey;
     private final Map<UUID, Long> lastAppearances = new HashMap<>();
     private final Map<UUID, ArmorStand> apparitions = new HashMap<>();
     private final Map<UUID, BukkitTask> particleTasks = new HashMap<>();
     private BukkitTask attemptTask;
 
-    public FalseGodManifestation(SecondComingPlugin plugin, PlayerProfileStore profiles) {
+    public FalseGodManifestation(SecondComingPlugin plugin, PlayerProfileStore profiles, InfluenceEngine influenceEngine) {
         this.plugin = plugin;
         this.profiles = profiles;
+        this.influenceEngine = influenceEngine;
         this.lastAppearanceKey = new NamespacedKey(plugin, "false_god_last_appearance");
     }
 
@@ -138,10 +141,10 @@ public final class FalseGodManifestation implements Listener {
     }
 
     private boolean isEligible(Player player) {
-        if (player.getWorld().getName().equals(ForgottenLandService.WORLD_NAME)
-            || player.isDead() || player.isSleeping()
-            || player.getGameMode() != org.bukkit.GameMode.SURVIVAL
-            || player.getWorld().getEnvironment() != World.Environment.NORMAL) {
+        if (!player.isOnline() || !influenceEngine.isEligible(player)
+            || !influenceEngine.hasRecentActivity(player)
+            || OverworldActivityRules.classify(player, activityRadius())
+                != OverworldActivityRules.Activity.ISOLATED) {
             return false;
         }
 
@@ -233,7 +236,7 @@ public final class FalseGodManifestation implements Listener {
 
             @Override
             public void run() {
-                if (!viewer.isOnline() || !stand.isValid()
+                if (!viewer.isOnline() || !stand.isValid() || !isEligible(viewer)
                     || viewer.getWorld() != world
                     || viewer.getLocation().distanceSquared(location) < 900.0
                     || elapsed >= lifetime) {
