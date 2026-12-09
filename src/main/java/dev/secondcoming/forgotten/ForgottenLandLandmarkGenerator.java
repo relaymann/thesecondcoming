@@ -229,6 +229,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
             buildTower(world, x + side, y, z + side, 3, 10);
         }
         fill(world, x - 2, y + 1, z + 16, x + 2, y + 3, z + 16, Material.AIR);
+        fill(world, x - 2, y + 1, z + 11, x + 2, y + 3, z + 11, Material.AIR);
     }
 
     private void buildCathedral(World world, int x, int y, int z) {
@@ -302,6 +303,7 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
         fill(world, x - 7, y + 3, z - 7, x + 7, y + 3, z + 7, Material.OAK_PLANKS);
         fill(world, x - 7, y + 6, z - 7, x + 7, y + 6, z + 7, Material.SPRUCE_PLANKS);
         fill(world, x - 2, y, z + 18, x + 2, y + 4, z + 18, Material.AIR);
+        fill(world, x - 2, y + 1, z + 8, x + 2, y + 2, z + 8, Material.AIR);
         set(world, x - 4, y + 1, z - 4, Material.CRAFTING_TABLE);
         set(world, x + 4, y + 1, z - 4, Material.FURNACE);
         set(world, x - 4, y + 1, z + 4, Material.BARREL);
