@@ -4,6 +4,9 @@ import org.bukkit.HeightMap;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Directional;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -373,8 +376,14 @@ public final class ForgottenLandLandmarkGenerator implements Listener {
             x + radius - 1, y + height - 1, z + radius - 1, Material.AIR);
         fill(world, x - radius + 1, y + 1, z - radius + 1,
             x + radius - 1, y + 1, z + radius - 1, Material.SPRUCE_PLANKS);
-        set(world, x, y + 2, z, Material.LADDER);
-        set(world, x, y + 3, z, Material.LADDER);
+        for (int level = 2; level <= height; level++) {
+            set(world, x, y + level, z - 1, Material.STONE_BRICKS);
+            BlockData ladder = Material.LADDER.createBlockData();
+            if (ladder instanceof Directional directional) {
+                directional.setFacing(BlockFace.SOUTH);
+            }
+            world.getBlockAt(x, y + level, z).setBlockData(ladder, false);
+        }
     }
 
     private void buildHouseRoom(World world, int x, int y, int z, int halfWidth, int halfDepth, Material floor) {
