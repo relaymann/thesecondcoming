@@ -191,6 +191,8 @@ public final class ForgottenLandStructureGenerator implements Listener {
             }
             world.getBlockAt(x, y + level, z).setBlockData(ladder, false);
         }
+        world.getBlockAt(x, y, z + 2).setType(Material.AIR, false);
+        world.getBlockAt(x, y + 1, z + 2).setType(Material.AIR, false);
     }
 
     private void buildChapel(World world, int x, int y, int z, Random random) {
