@@ -204,9 +204,7 @@ public final class TrueGodManifestation implements Listener {
         if (sight.task() != null) {
             sight.task().cancel();
         }
-        if (player.isOnline()) {
-            renderer.destroy(player, sight.entityId());
-        }
+        renderer.destroy(player, sight.entityId());
     }
 
     private Renderer createRenderer() {
