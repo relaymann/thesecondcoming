@@ -2,7 +2,7 @@ package dev.secondcoming.forgotten;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
-import org.bukkit.GameRule;
+import org.bukkit.GameRules;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -42,12 +42,11 @@ public final class ForgottenLandService {
         world.setDifficulty(Difficulty.NORMAL);
         world.setSpawnLocation(0, 65, 0);
         createReturnGateway();
-        world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
-        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, true);
-        world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+        world.setGameRule(GameRules.SPAWN_MOBS, false);
+        world.setGameRule(GameRules.ADVANCE_TIME, true);
+        world.setGameRule(GameRules.ADVANCE_WEATHER, false);
         world.setStorm(false);
         world.setThundering(false);
-        world.setKeepSpawnInMemory(true);
     }
 
     private void createReturnGateway() {
