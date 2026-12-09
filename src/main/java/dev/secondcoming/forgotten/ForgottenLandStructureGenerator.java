@@ -86,7 +86,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
         int surfaceY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
         int y = surfaceY + 1;
         int radius = landmark ? 6 : 5;
-        if (!isNaturalAndClear(world, x, y, z, radius, landmark ? 16 : 10)
+        if (!isNaturalAndClear(world, x, y, z, radius, landmark ? 16 : 18)
             || !protection.claim(world, x - radius - 1, x + radius + 1, z - radius - 1, z + radius + 1)) {
             return;
         }
@@ -151,8 +151,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
             }
         }
 
-        world.getBlockAt(x, y, z + halfDepth).setType(Material.AIR, false);
-        world.getBlockAt(x, y + 1, z + halfDepth).setType(Material.OAK_DOOR, false);
+        placeDoor(world, x, y, z + halfDepth, Material.OAK_DOOR);
         for (int dx = -halfWidth - 1; dx <= halfWidth + 1; dx++) {
             for (int dz = -halfDepth - 1; dz <= halfDepth + 1; dz++) {
                 if (Math.abs(dx) == halfWidth + 1 || Math.abs(dz) == halfDepth + 1) {
@@ -349,8 +348,7 @@ public final class ForgottenLandStructureGenerator implements Listener {
         fill(world, x - 3, y + 2, z - 3, x + 3, y + 2, z + 3, Material.AIR);
         fill(world, x - 3, y + 3, z - 3, x + 3, y + 3, z + 3, Material.SPRUCE_PLANKS);
         fill(world, x - 3, y + 4, z - 3, x + 3, y + 4, z + 3, Material.AIR);
-        world.getBlockAt(x, y, z + half).setType(Material.AIR, false);
-        world.getBlockAt(x, y + 1, z + half).setType(Material.OAK_DOOR, false);
+        placeDoor(world, x, y, z + half, Material.OAK_DOOR);
         world.getBlockAt(x - 2, y, z - 2).setType(Material.BARREL, false);
         world.getBlockAt(x + 2, y, z - 2).setType(Material.CRAFTING_TABLE, false);
         world.getBlockAt(x - 2, y + 3, z + 1).setType(Material.WHITE_BED, false);
@@ -440,6 +438,17 @@ public final class ForgottenLandStructureGenerator implements Listener {
         world.getBlockAt(x - 5, y, z - 4).setType(Material.MOSSY_STONE_BRICK_WALL, false);
         world.getBlockAt(x + 5, y - 1, z + 4).setType(Material.CRACKED_STONE_BRICKS, false);
         world.getBlockAt(x + 5, y, z + 4).setType(Material.STONE_BRICK_WALL, false);
+    }
+
+    private void placeDoor(World world, int x, int y, int z, Material material) {
+        org.bukkit.block.data.type.Door lower =
+            (org.bukkit.block.data.type.Door) material.createBlockData();
+        lower.setHalf(org.bukkit.block.data.Bisected.Half.BOTTOM);
+        world.getBlockAt(x, y, z).setBlockData(lower, false);
+        org.bukkit.block.data.type.Door upper =
+            (org.bukkit.block.data.type.Door) lower.clone();
+        upper.setHalf(org.bukkit.block.data.Bisected.Half.TOP);
+        world.getBlockAt(x, y + 1, z).setBlockData(upper, false);
     }
 
     private void pillar(World world, int x, int y, int z, int height, Material material) {
