@@ -49,10 +49,6 @@ public final class InfluenceEngine implements Listener {
             scheduleTransformation(player);
         }
 
-        if (!plugin.getConfig().getBoolean("progression.enabled", true)) {
-            return;
-        }
-
         long intervalSeconds = Math.max(10L, plugin.getConfig().getLong("progression.evaluation-interval-seconds", 60L));
         long intervalTicks = intervalSeconds * 20L;
         task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::evaluatePlayers, intervalTicks, intervalTicks);
@@ -79,13 +75,16 @@ public final class InfluenceEngine implements Listener {
                     if (player.getGameMode() == GameMode.SURVIVAL && isEligible(player)
                         && hasRecentActivity(player) && activityMultiplier > 0.0) {
                         considerMemoryEcho(player, profile, activityMultiplier);
-                        considerHost(player, profile, activityMultiplier);
+                        if (plugin.getConfig().getBoolean("progression.enabled", true)) {
+                            considerHost(player, profile, activityMultiplier);
+                        }
                     }
                 }
                 continue;
             }
 
-            if (!isEligible(player) || !hasRecentActivity(player)) {
+            if (!plugin.getConfig().getBoolean("progression.enabled", true)
+                || !isEligible(player) || !hasRecentActivity(player)) {
                 continue;
             }
 
