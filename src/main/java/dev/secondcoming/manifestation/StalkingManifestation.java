@@ -81,7 +81,7 @@ public final class StalkingManifestation implements Listener {
             plugin.getConfig().getLong("manifestations.stalking.cooldown-minutes", 480L)) * 60_000L;
         double baseChance = clamp(plugin.getConfig().getDouble(
             "manifestations.stalking.chance-per-check", 0.00015)
-            * spawnChanceMultiplier());
+            * 40.0 * spawnChanceMultiplier());
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (OverworldManifestationSlots.activeTargetCount() >= 2
@@ -109,7 +109,7 @@ public final class StalkingManifestation implements Listener {
             return false;
         }
         InfluenceStage stage = profiles.get(player.getUniqueId()).getStage();
-        if (stage.ordinal() < InfluenceStage.INFLUENCE.ordinal()
+        if (stage.ordinal() < InfluenceStage.CONTACT.ordinal()
             || stage == InfluenceStage.FALLEN_ANGEL) {
             return false;
         }
@@ -177,7 +177,11 @@ public final class StalkingManifestation implements Listener {
             if (!world.isChunkLoaded(x >> 4, z >> 4)) {
                 continue;
             }
-            Location location = findGroundedLocation(world, x, z, origin.getBlockY());
+            boolean underground = origin.getBlockY() <= plugin.getConfig().getInt("progression.underground-y", 48)
+                && origin.getBlock().getLightLevel() <= plugin.getConfig().getInt("progression.maximum-underground-light", 2);
+            Location location = underground
+                ? findGroundedLocation(world, x, z, origin.getBlockY())
+                : findGroundedLocation(world, x, z, world.getHighestBlockYAt(x, z) + 1);
             if (location == null) {
                 continue;
             }
@@ -377,7 +381,12 @@ public final class StalkingManifestation implements Listener {
             if (!world.isChunkLoaded(x >> 4, z >> 4)) {
                 return;
             }
-            Location next = findGroundedLocation(world, x, z, viewer.getLocation().getBlockY());
+            Location viewerLocation = viewer.getLocation();
+            boolean underground = viewerLocation.getBlockY() <= plugin.getConfig().getInt("progression.underground-y", 48)
+                && viewerLocation.getBlock().getLightLevel() <= plugin.getConfig().getInt("progression.maximum-underground-light", 2);
+            Location next = underground
+                ? findGroundedLocation(world, x, z, viewerLocation.getBlockY())
+                : findGroundedLocation(world, x, z, world.getHighestBlockYAt(x, z) + 1);
             if (next == null || viewer.getLocation().distanceSquared(next) < 225.0) {
                 return;
             }

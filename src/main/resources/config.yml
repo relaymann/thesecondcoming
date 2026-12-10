@@ -78,7 +78,7 @@ manifestations:
     enabled: true
     check-interval-seconds: 180
     chance-per-check: 0.00015
-    cooldown-minutes: 480
+    cooldown-minutes: 240
 
 forgotten-land:
   enabled: true
