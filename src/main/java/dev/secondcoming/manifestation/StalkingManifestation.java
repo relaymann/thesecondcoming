@@ -81,7 +81,8 @@ public final class StalkingManifestation implements Listener {
             plugin.getConfig().getLong("manifestations.stalking.cooldown-minutes", 480L)) * 60_000L;
         double baseChance = clamp(plugin.getConfig().getDouble(
             "manifestations.stalking.chance-per-check", 0.00015)
-            * 40.0 * spawnChanceMultiplier());
+            * 40.0 * plugin.getConfig().getDouble("manifestations.stalking.rate-scale", 16.0)
+            * spawnChanceMultiplier());
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (OverworldManifestationSlots.activeTargetCount() >= 2
