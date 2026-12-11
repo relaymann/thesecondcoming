@@ -82,7 +82,8 @@ public final class FalseGodManifestation implements Listener {
             plugin.getConfig().getLong("manifestations.false-god.cooldown-minutes", 1440L)) * 60_000L;
         double chance = clamp(plugin.getConfig().getDouble(
             "manifestations.false-god.chance-per-check", 0.00005)
-            * 20.0 * spawnChanceMultiplier());
+            * 20.0 * plugin.getConfig().getDouble("manifestations.false-god.rate-scale", 30.0)
+            * spawnChanceMultiplier());
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (apparitions.size() >= 2 || OverworldManifestationSlots.activeTargetCount() >= 2) {
