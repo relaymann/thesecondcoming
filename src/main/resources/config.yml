@@ -70,6 +70,7 @@ manifestations:
     enabled: true
     check-interval-seconds: 180
     chance-per-check: 0.00005
+    rate-scale: 30.0
     cooldown-minutes: 1440
     minimum-distance: 72
     maximum-distance: 96
@@ -78,6 +79,7 @@ manifestations:
     enabled: true
     check-interval-seconds: 180
     chance-per-check: 0.00015
+    rate-scale: 16.0
     cooldown-minutes: 240
 
 forgotten-land:
