@@ -24,7 +24,8 @@ public final class PlayerProfile {
 
     public void addExposure(double amount) {
         if (amount > 0.0 && Double.isFinite(amount)) {
-            exposure += amount;
+            double updated = exposure + amount;
+            exposure = Double.isFinite(updated) ? updated : Double.MAX_VALUE;
         }
     }
 

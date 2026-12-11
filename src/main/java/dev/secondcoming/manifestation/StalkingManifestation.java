@@ -172,7 +172,7 @@ public final class StalkingManifestation implements Listener {
         World world = viewer.getWorld();
         for (int attempt = 0; attempt < 8; attempt++) {
             double distance = random.nextDouble(22.0, 34.0);
-            double yaw = Math.toRadians(origin.getYaw() + random.nextDouble(-32.0, 32.0));
+            double yaw = Math.toRadians(origin.getYaw() + random.nextDouble(145.0, 215.0));
             int x = (int) Math.floor(origin.getX() - Math.sin(yaw) * distance);
             int z = (int) Math.floor(origin.getZ() + Math.cos(yaw) * distance);
             if (!world.isChunkLoaded(x >> 4, z >> 4)) {

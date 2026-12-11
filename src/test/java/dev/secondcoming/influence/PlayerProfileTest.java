@@ -27,6 +27,16 @@ class PlayerProfileTest {
     }
 
     @Test
+    void exposureAdditionCannotOverflowToInfinity() {
+        PlayerProfile profile = new PlayerProfile(Double.MAX_VALUE, InfluenceStage.UNTOUCHED, 0L, 0L);
+
+        profile.addExposure(1.0);
+
+        assertTrue(Double.isFinite(profile.getExposure()));
+        assertEquals(Double.MAX_VALUE, profile.getExposure());
+    }
+
+    @Test
     void invalidPersistedExposureFallsBackToZero() {
         PlayerProfile profile = new PlayerProfile(Double.NaN, InfluenceStage.CONTACT, 0L, 0L);
 
