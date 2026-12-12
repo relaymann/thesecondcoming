@@ -58,8 +58,8 @@ public final class StalkingManifestation implements Listener {
             return;
         }
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        long interval = Math.max(20L,
-            plugin.getConfig().getLong("manifestations.stalking.check-interval-seconds", 90L));
+        long interval = Math.min(60L, Math.max(20L,
+            plugin.getConfig().getLong("manifestations.stalking.check-interval-seconds", 60L)));
         attemptTask = plugin.getServer().getScheduler().runTaskTimer(
             plugin, this::checkPlayers, interval * 20L, interval * 20L);
     }
@@ -77,8 +77,8 @@ public final class StalkingManifestation implements Listener {
 
     private void checkPlayers() {
         long now = System.currentTimeMillis();
-        long cooldown = Math.max(60L,
-            plugin.getConfig().getLong("manifestations.stalking.cooldown-minutes", 480L)) * 60_000L;
+        long cooldown = Math.min(120L, Math.max(60L,
+            plugin.getConfig().getLong("manifestations.stalking.cooldown-minutes", 120L))) * 60_000L;
         double baseChance = clamp(plugin.getConfig().getDouble(
             "manifestations.stalking.chance-per-check", 0.00015)
             * 40.0 * plugin.getConfig().getDouble("manifestations.stalking.rate-scale", 16.0)
@@ -110,11 +110,7 @@ public final class StalkingManifestation implements Listener {
             return false;
         }
         InfluenceStage stage = profiles.get(player.getUniqueId()).getStage();
-        if (stage.ordinal() < InfluenceStage.CONTACT.ordinal()
-            || stage == InfluenceStage.FALLEN_ANGEL) {
-            return false;
-        }
-        return true;
+        return stage != InfluenceStage.FALLEN_ANGEL;
     }
 
     private void begin(Player viewer) {

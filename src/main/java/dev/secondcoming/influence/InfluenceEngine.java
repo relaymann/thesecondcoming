@@ -222,7 +222,8 @@ public final class InfluenceEngine implements Listener {
     }
 
     public boolean hasRecentActivity(Player player) {
-        long activityWindow = Math.max(30L, plugin.getConfig().getLong("progression.activity-window-seconds", 300L)) * 1000L;
+        long activityWindow = Math.max(1800L,
+            plugin.getConfig().getLong("progression.activity-window-seconds", 1800L)) * 1000L;
         long lastMoved = lastMeaningfulMovement.getOrDefault(player.getUniqueId(), 0L);
         return System.currentTimeMillis() - lastMoved <= activityWindow;
     }

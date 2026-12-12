@@ -49,7 +49,8 @@ public final class FalseGodManifestation implements Listener {
         if (!plugin.getConfig().getBoolean("manifestations.false-god.enabled", true)) {
             return;
         }
-        long interval = Math.max(20L, plugin.getConfig().getLong("manifestations.false-god.check-interval-seconds", 60L));
+        long interval = Math.min(90L, Math.max(20L,
+            plugin.getConfig().getLong("manifestations.false-god.check-interval-seconds", 90L)));
         long ticks = interval * 20L;
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         attemptTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::checkPlayers, ticks, ticks);
@@ -78,8 +79,8 @@ public final class FalseGodManifestation implements Listener {
 
     private void checkPlayers() {
         long now = System.currentTimeMillis();
-        long cooldown = Math.max(60L,
-            plugin.getConfig().getLong("manifestations.false-god.cooldown-minutes", 1440L)) * 60_000L;
+        long cooldown = Math.min(720L, Math.max(60L,
+            plugin.getConfig().getLong("manifestations.false-god.cooldown-minutes", 720L))) * 60_000L;
         double chance = clamp(plugin.getConfig().getDouble(
             "manifestations.false-god.chance-per-check", 0.00005)
             * 20.0 * plugin.getConfig().getDouble("manifestations.false-god.rate-scale", 30.0)
