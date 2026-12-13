@@ -148,7 +148,6 @@ public final class FalseGodManifestation implements Listener {
 
     private boolean isEligible(Player player) {
         if (!player.isOnline() || !influenceEngine.isEligible(player)
-            || !influenceEngine.hasRecentActivity(player)
             || OverworldActivityRules.classify(player, activityRadius())
                 != OverworldActivityRules.Activity.ISOLATED) {
             return false;

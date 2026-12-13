@@ -104,7 +104,6 @@ public final class StalkingManifestation implements Listener {
 
     private boolean eligible(Player player) {
         if (!player.isOnline() || !influenceEngine.isEligible(player)
-            || !influenceEngine.hasRecentActivity(player)
             || OverworldActivityRules.classify(player, activityRadius())
                 != OverworldActivityRules.Activity.ISOLATED) {
             return false;
@@ -166,8 +165,8 @@ public final class StalkingManifestation implements Listener {
         Location origin = viewer.getLocation();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         World world = viewer.getWorld();
-        for (int attempt = 0; attempt < 8; attempt++) {
-            double distance = random.nextDouble(22.0, 34.0);
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double distance = random.nextDouble(14.0, 30.0);
             double yaw = Math.toRadians(origin.getYaw() + random.nextDouble(145.0, 215.0));
             int x = (int) Math.floor(origin.getX() - Math.sin(yaw) * distance);
             int z = (int) Math.floor(origin.getZ() + Math.cos(yaw) * distance);

@@ -128,7 +128,8 @@ public final class InfluenceEngine implements Listener {
         }
 
         Location spawn = player.getWorld().getSpawnLocation();
-        double minimumDistance = plugin.getConfig().getDouble("progression.minimum-distance-from-spawn", 128.0);
+        double minimumDistance = Math.min(64.0, Math.max(0.0,
+            plugin.getConfig().getDouble("progression.minimum-distance-from-spawn", 64.0)));
         if (location.distanceSquared(spawn) < minimumDistance * minimumDistance) {
             return false;
         }
